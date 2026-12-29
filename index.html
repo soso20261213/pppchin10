@@ -213,6 +213,45 @@
       justify-content: space-between;
     }
 
+    .cat-close-btn {
+      display: none;
+      border: 1px solid #d5cebe;
+      background: #fff;
+      color: var(--ink);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-cat-trigger {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 10px;
+      border: 2px solid var(--primary);
+      background: #eef6f7;
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 31, 36, 0.48);
+      z-index: 55;
+    }
+    .drawer-backdrop.open { display: block; }
+
     /* 搜尋與篩選區 */
     .filter-panel {
       background: var(--card);
@@ -1009,13 +1048,34 @@
       .guide-layout {
         grid-template-columns: 1fr;
       }
-      .cat-sidebar {
-        position: static;
+      .mobile-cat-trigger {
+        display: flex;
       }
-      .cat-bar {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
+      .cat-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 188px;
+        max-width: 72vw;
+        z-index: 60;
+        border-radius: 0 16px 16px 0;
+        border-left: none;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 20px;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.2s ease;
+        box-shadow: 6px 0 24px rgba(13, 40, 48, 0.25);
+      }
+      .cat-sidebar.open {
+        transform: translateX(0);
+      }
+      .cat-close-btn {
+        display: inline-flex;
+      }
+      .cat-pill {
+        padding: 8px 9px;
+        font-size: 0.86rem;
       }
     }
 
@@ -1042,7 +1102,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v2.6</span></h1>
+      <h1>順風順水 <span class="ver">v2.7</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -1063,18 +1123,23 @@
   </nav>
 
   <main>
-    <!-- 分頁一：禁忌圖鑑（左側固定分類欄 ＋ 右側主區） -->
+    <!-- 分頁一：禁忌圖鑑（桌機左側固定分類欄 ／ 手機收合為左側窄邊抽屜） -->
     <section id="view-guide" class="view on">
+      <div class="drawer-backdrop" id="catBackdrop"></div>
       <div class="guide-layout">
-        <aside class="cat-sidebar" aria-label="風水禁忌分類清單">
+        <aside class="cat-sidebar" id="catSidebar" aria-label="風水禁忌分類清單">
           <div class="cat-sidebar-title">
-            <span>📂 禁忌項目分類</span>
-            <span style="font-size:0.78rem;color:var(--muted);">共 7 大類</span>
+            <span>📂 分類清單</span>
+            <button type="button" class="cat-close-btn" id="catCloseBtn" aria-label="收合分類">✕</button>
           </div>
           <div class="cat-bar" id="catBar"></div>
         </aside>
 
         <div class="guide-main">
+          <button type="button" class="mobile-cat-trigger" id="mobileCatBtn" aria-expanded="false">
+            <span id="mobileCatLabel">☰ 分類：🧭 全部禁忌 (59)</span>
+            <span style="font-size:0.84rem;">切換分類 ▸</span>
+          </button>
           <div class="filter-panel">
             <div class="search-row">
               <div class="search-box">
@@ -1245,8 +1310,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.6"></script>
-  <script src="diagrams.js?v=2.6"></script>
+  <script src="data.js?v=2.7"></script>
+  <script src="diagrams.js?v=2.7"></script>
   <script>
     (function () {
       const ITEMS = window.FENGSHUI_ITEMS || [];
@@ -1333,7 +1398,21 @@
         return c ? `${c.icon} ${c.name}` : catId;
       }
 
-      // 渲染分類膠囊（右側直列清單）
+      // 手機窄邊分類抽屜開關
+      function setCatDrawer(open) {
+        const sb = $('catSidebar');
+        const bd = $('catBackdrop');
+        const btn = $('mobileCatBtn');
+        if (!sb || !bd) return;
+        sb.classList.toggle('open', !!open);
+        bd.classList.toggle('open', !!open);
+        if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      $('mobileCatBtn').addEventListener('click', () => setCatDrawer(true));
+      $('catCloseBtn').addEventListener('click', () => setCatDrawer(false));
+      $('catBackdrop').addEventListener('click', () => setCatDrawer(false));
+
+      // 渲染分類膠囊（左側直列／手機窄邊抽屜）
       function renderCats() {
         const bar = $('catBar');
         bar.innerHTML = CATS.map((c) => {
@@ -1342,11 +1421,16 @@
             <span>${c.icon} ${c.name}</span><small>${cnt}</small>
           </button>`;
         }).join('');
+        const activeCat = CATS.find((c) => c.id === state.cat) || CATS[0];
+        const activeCnt = activeCat.id === 'all' ? ITEMS.length : ITEMS.filter((x) => x.category === activeCat.id).length;
+        $('mobileCatLabel').textContent = `☰ 分類：${activeCat.icon} ${activeCat.name} (${activeCnt})`;
+
         bar.querySelectorAll('.cat-pill').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.cat = btn.dataset.cat;
             renderCats();
             renderCards();
+            setCatDrawer(false);
             if (window.innerWidth > 880) {
               const gridTop = $('view-guide').getBoundingClientRect().top + window.scrollY - 70;
               if (window.scrollY > gridTop + 120) window.scrollTo({ top: gridTop, behavior: 'smooth' });
@@ -1703,6 +1787,7 @@
         if (e.key === 'Escape') {
           if (state.zoomId) closeZoom();
           else if (state.modalId) closeModal();
+          else setCatDrawer(false);
         }
       });
 
