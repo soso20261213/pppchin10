@@ -51,8 +51,8 @@
       <rect width="360" height="220" rx="12" fill="${bg}"/>
       ${body}
       <g transform="translate(10,10)">
-        <rect x="0" y="0" width="${Math.min(188, badgeText.length * 12 + 24)}" height="24" rx="12" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.2"/>
-        <text x="12" y="16" font-size="11.5" font-weight="700" fill="${badgeColor}" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">${badgeText}</text>
+        <rect x="0" y="0" width="${Math.min(268, Math.round(badgeText.length * 12.2 + 22))}" height="24" rx="12" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.2"/>
+        <text x="11" y="16" font-size="11.2" font-weight="700" fill="${badgeColor}" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">${badgeText}</text>
       </g>
     </svg>`;
   }
@@ -1157,7 +1157,30 @@
         ${txt(180, 60, '柔燈', 9.5, '#7a5a10')}
         ${txt(214, 108, '靜音鐘掛左側青龍牆・柔和圓燈', 10, C.ok)}
       `}
-    `, r ? '✅ 靜音鐘掛側牆・圓潤柔燈即換新' : '❌ 掛鐘壓沙發對大門・壞燈不換', r)
+    `, r ? '✅ 靜音鐘掛側牆・圓潤柔燈即換新' : '❌ 掛鐘壓沙發對大門・壞燈不換', r),
+
+    'detail-floor-mirror': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      ${doorMark(156, 200, 48, '大門')}
+      <rect x="64" y="102" width="84" height="36" rx="6" fill="#e5dfd3" stroke="${C.wallSoft}" stroke-width="1.8"/>
+      ${txt(106, 124, '客廳沙發', 10.5, C.ink)}
+      ${!r ? `
+        <rect x="64" y="54" width="84" height="10" rx="2" fill="#9ed5eb" stroke="${C.sha}" stroke-width="2"/>
+        ${txt(106, 48, '沙發背落地鏡', 9.5, C.sha)}
+        <rect x="196" y="54" width="76" height="10" rx="2" fill="#9ed5eb" stroke="${C.sha}" stroke-width="2"/>
+        ${txt(234, 48, '正對大門落地鏡', 9.5, C.sha)}
+        ${shaArrow(u, 190, 192, 232, 68)}
+        ${shaArrow(u, 106, 68, 106, 98)}
+        ${txt(110, 162, '靠山變虛・怕震倒', 10, C.sha)}
+        ${txt(268, 134, '對門散氣', 10, C.sha)}
+      ` : `
+        <rect x="300" y="96" width="10" height="68" rx="2" fill="#9ed5eb" stroke="${C.ok}" stroke-width="2.2"/>
+        ${txt(240, 134, '玄關側牆防爆鏡', 10, C.ok)}
+        <rect x="64" y="68" width="84" height="22" rx="4" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.5"/>
+        ${txt(106, 83, '實牆靠山', 10, C.ok)}
+        ${txt(180, 178, '垂直側牆／衣櫃內藏＋防爆膜鎖牆', 10, C.ok)}
+      `}
+    `, r ? '✅ 側牆防爆固定／衣櫃內藏' : '❌ 落地鏡背沙發・正對大門', r)
   };
 
   window.renderFengshuiDiagram = function (id, showRemedy) {

@@ -991,7 +991,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v2.3</span></h1>
+      <h1>順風順水 <span class="ver">v2.4</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -1004,7 +1004,7 @@
 
   <nav class="main-nav" aria-label="主功能分頁">
     <div class="nav-wrap">
-      <button type="button" class="nav-btn on" data-tab="guide">📖 禁忌圖鑑 <span class="nav-badge" id="navTotal">56</span></button>
+      <button type="button" class="nav-btn on" data-tab="guide">📖 禁忌圖鑑 <span class="nav-badge" id="navTotal">57</span></button>
       <button type="button" class="nav-btn" data-tab="pano">🗺️ 屋宅互動找煞</button>
       <button type="button" class="nav-btn" data-tab="check">✅ 看房居家體檢 <span class="nav-badge" id="navChecked">0</span></button>
       <button type="button" class="nav-btn" data-tab="classics">📜 典籍・草皮與速算</button>
@@ -1018,7 +1018,7 @@
         <div class="search-row">
           <div class="search-box">
             <span>🔍</span>
-            <input id="searchInput" type="search" placeholder="搜尋禁忌、部位或細節（例：樓梯、滴水房、池塘、草皮、穿堂、壁刀、魯班尺）" autocomplete="off">
+            <input id="searchInput" type="search" placeholder="精準搜尋關鍵字（例：床、池塘、落地鏡、樓梯、滴水房、草皮、穿堂）" autocomplete="off">
             <button type="button" id="clearSearch" class="clear-btn" aria-label="清除搜尋">✕</button>
           </div>
           <div class="sev-row" id="sevRow">
@@ -1183,8 +1183,8 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="diagrams.js"></script>
+  <script src="data.js?v=2.4"></script>
+  <script src="diagrams.js?v=2.4"></script>
   <script>
     (function () {
       const ITEMS = window.FENGSHUI_ITEMS || [];
@@ -1227,6 +1227,7 @@
         sev: 'all',
         favOnly: false,
         q: '',
+        includeDeep: false,
         panoArea: null,
         checked: loadSet(STORE_CHECK),
         favs: loadSet(STORE_FAV),
@@ -1386,35 +1387,83 @@
         if (e.target === $('zoomModal')) closeZoom();
       });
 
-      // 渲染圖鑑卡片列表
+      // 渲染圖鑑卡片列表（分級精準搜尋：標題／別名優先，不混入內文順帶提及的無關項）
       function renderCards() {
-        const q = state.q.trim().toLowerCase();
-        const filtered = ITEMS.filter((item) => {
+        const qRaw = state.q.trim().toLowerCase();
+        const terms = qRaw ? qRaw.split(/\s+/).filter(Boolean) : [];
+        const baseList = ITEMS.filter((item) => {
           if (state.cat !== 'all' && item.category !== state.cat) return false;
           if (state.sev !== 'all' && item.severity !== state.sev) return false;
           if (state.favOnly && !state.favs.has(item.id)) return false;
-          if (q) {
-            const hay = [
-              item.title, item.alias, item.shortDesc, item.classicSource,
-              item.classicQuote, item.originStory, item.modernScience,
-              item.impacts.join(' '), item.remediesModern.join(' '), item.remediesTraditional.join(' ')
-            ].join(' ').toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
           return true;
         });
 
+        let filtered = baseList;
+        let deepExtraCount = 0;
+        let usedMode = '';
+
+        if (terms.length) {
+          const t1 = [];
+          const t2 = [];
+          const t3 = [];
+          baseList.forEach((item) => {
+            const titleText = (item.title + ' ' + item.alias).toLowerCase();
+            const descText = (titleText + ' ' + item.shortDesc).toLowerCase();
+            const fullText = [
+              descText, item.classicSource, item.classicQuote, item.originStory,
+              item.modernScience, item.impacts.join(' '),
+              item.remediesModern.join(' '), item.remediesTraditional.join(' ')
+            ].join(' ').toLowerCase();
+
+            if (terms.every((w) => titleText.includes(w))) {
+              const boost = item.title.toLowerCase().includes(qRaw) ? 2 : 1;
+              t1.push({ item, score: boost });
+            } else if (terms.every((w) => descText.includes(w))) {
+              t2.push({ item, score: 0.5 });
+            } else if (terms.every((w) => fullText.includes(w))) {
+              t3.push({ item, score: 0.1 });
+            }
+          });
+
+          t1.sort((a, b) => b.score - a.score);
+          const primary = t1.length ? t1 : (t2.length ? t2 : t3);
+          const secondary = t1.length ? [...t2, ...t3] : (t2.length ? t3 : []);
+          deepExtraCount = secondary.length;
+
+          if (state.includeDeep && secondary.length) {
+            filtered = [...primary, ...secondary].map((x) => x.item);
+            usedMode = '（含內文提及）';
+          } else {
+            filtered = primary.map((x) => x.item);
+            usedMode = t1.length ? '（標題精準符合）' : (t2.length ? '（簡介符合）' : '（內文符合）');
+          }
+        }
+
         const curCat = CATS.find((c) => c.id === state.cat);
-        $('resultCount').innerHTML = `顯示 <strong>${filtered.length}</strong> / ${ITEMS.length} 則風水禁忌（點卡片看典故與化解對照圖）`;
-        $('catHint').textContent = curCat ? curCat.desc : '';
+        let extraBtnHTML = '';
+        if (terms.length && deepExtraCount > 0) {
+          extraBtnHTML = state.includeDeep
+            ? ` <button type="button" class="sev-chip" id="toggleDeepBtn" style="padding:3px 10px;font-size:0.8rem;margin-left:6px;">只看標題精準項目</button>`
+            : ` <button type="button" class="sev-chip" id="toggleDeepBtn" style="padding:3px 10px;font-size:0.8rem;margin-left:6px;">＋ 展開內文也提及的 ${deepExtraCount} 則</button>`;
+        }
+        $('resultCount').innerHTML = `顯示 <strong>${filtered.length}</strong> / ${ITEMS.length} 則風水禁忌${usedMode}${extraBtnHTML}`;
+        $('catHint').textContent = terms.length ? '' : (curCat ? curCat.desc : '');
         $('navTotal').textContent = ITEMS.length;
         $('navChecked').textContent = state.checked.size;
+
+        const deepBtn = $('toggleDeepBtn');
+        if (deepBtn) {
+          deepBtn.addEventListener('click', () => {
+            state.includeDeep = !state.includeDeep;
+            renderCards();
+          });
+        }
 
         const grid = $('cardGrid');
         if (!filtered.length) {
           grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
             <p style="font-size:1.1rem;font-weight:800;margin:0 0 6px;">找不到符合條件的風水禁忌</p>
-            <p style="margin:0;">請試著更換關鍵字、切回「全部等級」或取消「只看收藏」。</p>
+            <p style="margin:0;">請試著更換關鍵字、切回「全部禁忌／全部等級」或取消「只看收藏」。</p>
           </div>`;
           return;
         }
@@ -1425,11 +1474,13 @@
       // 搜尋與等級篩選
       $('searchInput').addEventListener('input', (e) => {
         state.q = e.target.value;
+        state.includeDeep = false;
         $('clearSearch').classList.toggle('show', !!state.q);
         renderCards();
       });
       $('clearSearch').addEventListener('click', () => {
         state.q = '';
+        state.includeDeep = false;
         $('searchInput').value = '';
         $('clearSearch').classList.remove('show');
         renderCards();
