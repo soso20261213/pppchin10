@@ -1,10 +1,10 @@
 const PREFIX = 'pppchin10-';
-const CACHE = 'pppchin10-v2.7';
+const CACHE = 'pppchin10-v2.8';
 const ASSETS = [
   './',
   './index.html',
-  './data.js?v=2.7',
-  './diagrams.js?v=2.7',
+  './data.js?v=2.8',
+  './diagrams.js?v=2.8',
   './manifest.webmanifest?v=3',
   './icon-192-v2.png',
   './icon-512-v2.png',

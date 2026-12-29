@@ -1133,6 +1133,51 @@
       `}
     `, r ? '✅ 方正外推／橫拉氣密窗' : '❌ 尖三角窗・密鐵窗・內開窗', r),
 
+    'yard-big-small-doors': (u, r) => wrap(u, C.bgOutdoor, `
+      ${houseTop(56, 46, 248, 106, '')}
+      ${txt(180, 74, '自家門面（屋內往外看：左青龍／右白虎）', 10, C.houseRoof)}
+      ${!r ? `
+        <rect x="94" y="147" width="32" height="9" fill="${C.woodDark}"/>
+        <rect x="130" y="147" width="76" height="9" fill="${C.sha}"/>
+        ${txt(110, 172, '小扇(左)', 9.5, C.muted)}
+        ${txt(168, 172, '大扇居右(白虎欺龍)', 9.5, C.sha)}
+        <rect x="234" y="147" width="44" height="9" fill="${C.sha}"/>
+        ${txt(256, 172, '側門亂進', 9.5, C.sha)}
+        ${txt(180, 198, '子母門右大左小・或大小門主從混亂', 10, C.sha)}
+      ` : `
+        <rect x="94" y="147" width="68" height="9" fill="${C.ok}"/>
+        <rect x="164" y="147" width="26" height="9" fill="#9bc7b2"/>
+        ${txt(128, 172, '左大主扇(青龍)', 9.5, C.ok)}
+        ${txt(188, 172, '副扇常鎖', 9, C.muted)}
+        <rect x="230" y="147" width="52" height="9" fill="#7c8d94"/>
+        ${txt(256, 172, '車門用畢關', 9, C.ok)}
+        ${txt(180, 198, '左大右小常鎖副扇・人行為主車門為輔', 10, C.ok)}
+      `}
+    `, r ? '✅ 左大右小・主從分明常鎖副扇' : '❌ 右大左小虎欺龍・大小門混亂', r),
+
+    'yard-twin-windows': (u, r) => wrap(u, C.bgIndoor, `
+      <rect x="38" y="42" width="284" height="142" rx="6" fill="${C.houseFill}" stroke="${C.wall}" stroke-width="3"/>
+      ${!r ? `
+        <rect x="66" y="62" width="84" height="72" fill="#d9edf5" stroke="${C.sha}" stroke-width="2.2"/>
+        <rect x="206" y="76" width="58" height="48" fill="#d9edf5" stroke="${C.sha}" stroke-width="2.2"/>
+        ${txt(108, 102, '大窗', 11, C.sha)}
+        ${txt(235, 104, '小窗', 10.5, C.sha)}
+        ${txt(178, 102, '孤柱', 9.5, C.muted)}
+        ${txt(180, 166, '同牆雙窗似「哭」字・高低不等如「大小眼」', 10, C.sha)}
+        ${txt(180, 202, '臥室尤忌雙倍光噪風切・氣散難安床', 10, C.sha)}
+      ` : `
+        <rect x="62" y="54" width="236" height="10" rx="3" fill="${C.ok}"/>
+        <rect x="66" y="64" width="228" height="86" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.8" stroke-dasharray="5,3"/>
+        <line x1="94" y1="64" x2="94" y2="150" stroke="${C.ok}" stroke-width="1.2" opacity="0.5"/>
+        <line x1="122" y1="64" x2="122" y2="150" stroke="${C.ok}" stroke-width="1.2" opacity="0.5"/>
+        <line x1="238" y1="64" x2="238" y2="150" stroke="${C.ok}" stroke-width="1.2" opacity="0.5"/>
+        <line x1="266" y1="64" x2="266" y2="150" stroke="${C.ok}" stroke-width="1.2" opacity="0.5"/>
+        ${txt(180, 110, '整幅連貫落地長簾「雙窗合一」', 11, C.ok)}
+        ${txt(180, 170, '拉齊高低視覺・臥室安靜聚氣好擺床', 10, C.ok)}
+        ${txt(180, 202, '客廳對稱齊平雙大窗配統一調光簾亦吉', 10, C.muted)}
+      `}
+    `, r ? '✅ 整幅連貫長簾「雙窗合一」' : '❌ 同牆雙窗似哭字・大小眼窗', r),
+
     // 軟裝與日常細節擴充（4則）
     'detail-wealth-corner': (u, r) => wrap(u, C.bgIndoor, `
       ${roomBox()}
