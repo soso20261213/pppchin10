@@ -1,12 +1,14 @@
 const PREFIX = 'pppchin10-';
-const CACHE = 'pppchin10-v2.0';
+const CACHE = 'pppchin10-v2.1';
 const ASSETS = [
   './',
   './index.html',
   './data.js',
   './diagrams.js',
-  './manifest.webmanifest?v=2',
-  './icon.svg'
+  './manifest.webmanifest?v=3',
+  './icon-192-v2.png',
+  './icon-512-v2.png',
+  './apple-touch-icon-v2.png'
 ];
 
 self.addEventListener('install', (e) => {
