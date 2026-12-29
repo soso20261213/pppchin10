@@ -331,12 +331,28 @@
       background: #f4f1e8;
       padding: 10px 10px 4px;
       position: relative;
+      cursor: zoom-in;
     }
     .card-svg svg {
       width: 100%;
       height: auto;
       display: block;
       border-radius: 10px;
+      transition: transform 0.16s ease;
+    }
+    .card-svg:hover svg { transform: scale(1.015); }
+    .zoom-hint {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      background: rgba(15, 76, 92, 0.86);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
     }
     .card-marks {
       position: absolute;
@@ -522,6 +538,10 @@
       border-color: var(--ok);
       color: #fff;
     }
+    .diagram-large {
+      position: relative;
+      cursor: zoom-in;
+    }
     .diagram-large svg {
       width: 100%;
       max-width: 560px;
@@ -529,6 +549,83 @@
       display: block;
       border-radius: 12px;
       box-shadow: 0 3px 12px rgba(27, 47, 53, 0.08);
+    }
+    /* 全螢幕點圖放大燈箱 */
+    .zoom-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 26, 0.86);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .zoom-backdrop.open { display: flex; }
+    .zoom-box {
+      width: 100%;
+      max-width: 960px;
+      background: #fffdf9;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.16s ease-out;
+    }
+    .zoom-head {
+      background: linear-gradient(135deg, #0d3f4d, var(--primary2));
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .zoom-head h3 { margin: 0; font-size: 1.15rem; }
+    .zoom-body {
+      padding: 14px 16px 18px;
+      background: #f5f1e7;
+    }
+    .zoom-stage svg {
+      width: 100%;
+      max-height: 66dvh;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(27, 47, 53, 0.12);
+    }
+    .zoom-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .check-thumb {
+      width: 112px;
+      flex-shrink: 0;
+      background: #f4f1e8;
+      border: 1.5px solid #d6cebe;
+      border-radius: 10px;
+      padding: 3px;
+      cursor: zoom-in;
+      position: relative;
+      transition: border-color 0.14s, transform 0.14s;
+    }
+    .check-thumb:hover { border-color: var(--primary); transform: scale(1.03); }
+    .check-thumb svg { width: 100%; height: auto; display: block; border-radius: 7px; }
+    .check-thumb .mini-z {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      background: rgba(15, 76, 92, 0.85);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      pointer-events: none;
     }
     .remedy-caption {
       margin: 10px 0 2px;
@@ -802,6 +899,7 @@
       .nav-wrap { justify-content: flex-start; }
       .card-grid { grid-template-columns: 1fr; }
       .modal-body { padding: 14px; }
+      .check-thumb { width: 92px; }
     }
 
     @media print {
@@ -819,7 +917,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v2.1</span></h1>
+      <h1>順風順水 <span class="ver">v2.2</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -950,6 +1048,28 @@
     </div>
   </div>
 
+  <!-- 全螢幕點圖放大燈箱 -->
+  <div class="zoom-backdrop" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomTitle">
+    <div class="zoom-box">
+      <div class="zoom-head">
+        <h3 id="zoomTitle"></h3>
+        <button type="button" class="modal-close" id="zoomClose" aria-label="關閉放大圖">✕</button>
+      </div>
+      <div class="zoom-body">
+        <div class="diagram-toggle">
+          <button type="button" class="toggle-btn" id="zoomBtnSha">❌ 問題禁忌格局圖</button>
+          <button type="button" class="toggle-btn" id="zoomBtnOk">✅ 化解改善示意圖</button>
+        </div>
+        <div class="zoom-stage" id="zoomStage"></div>
+        <p class="remedy-caption" id="zoomCaption" style="margin-bottom:0;"></p>
+        <div class="zoom-foot">
+          <span id="zoomSub" style="font-size:0.88rem;color:var(--muted);"></span>
+          <button type="button" class="btn-gold" id="zoomOpenDetail">📖 查看完整典故與化解</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="data.js"></script>
   <script src="diagrams.js"></script>
   <script>
@@ -996,7 +1116,9 @@
         checked: loadSet(STORE_CHECK),
         favs: loadSet(STORE_FAV),
         modalId: null,
-        modalRemedy: false
+        modalRemedy: false,
+        zoomId: null,
+        zoomRemedy: false
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1057,12 +1179,13 @@
         const isChecked = state.checked.has(item.id);
         const isFav = state.favs.has(item.id);
         return `<article class="fs-card" data-id="${item.id}" tabindex="0">
-          <div class="card-svg">
+          <div class="card-svg" data-zoom="${item.id}" title="點擊直接放大圖解">
             ${window.renderFengshuiDiagram(item.id, false)}
             <div class="card-marks">
               ${isChecked ? '<span class="mark-dot" style="color:#c93333;">⚠️ 家中有此況</span>' : ''}
               ${isFav ? '<span class="mark-dot" style="color:#b37a0b;">⭐ 已收藏</span>' : ''}
             </div>
+            <span class="zoom-hint">🔍 點圖放大</span>
           </div>
           <div class="card-body">
             <div class="card-meta">
@@ -1084,6 +1207,12 @@
       }
 
       function bindCardClicks(container) {
+        container.querySelectorAll('.card-svg[data-zoom]').forEach((imgBox) => {
+          imgBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openZoom(imgBox.dataset.zoom, false);
+          });
+        });
         container.querySelectorAll('.fs-card').forEach((el) => {
           const open = () => openModal(el.dataset.id);
           el.addEventListener('click', open);
@@ -1092,6 +1221,55 @@
           });
         });
       }
+
+      // 全螢幕點圖放大燈箱
+      function openZoom(id, showRemedy) {
+        const item = ITEMS.find((x) => x.id === id);
+        if (!item) return;
+        state.zoomId = id;
+        state.zoomRemedy = !!showRemedy;
+        renderZoom(item);
+        $('zoomModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeZoom() {
+        $('zoomModal').classList.remove('open');
+        if (!state.modalId) document.body.style.overflow = '';
+        state.zoomId = null;
+      }
+
+      function renderZoom(item) {
+        $('zoomTitle').textContent = `${item.title}（${state.zoomRemedy ? '化解改善示意' : '問題禁忌格局'}）`;
+        $('zoomBtnSha').className = 'toggle-btn ' + (!state.zoomRemedy ? 'on-sha' : '');
+        $('zoomBtnOk').className = 'toggle-btn ' + (state.zoomRemedy ? 'on-ok' : '');
+        $('zoomStage').innerHTML = window.renderFengshuiDiagram(item.id, state.zoomRemedy);
+        $('zoomCaption').textContent = state.zoomRemedy ? `💡 化解重點：${item.remedyNote}` : `⚠️ 禁忌說明：${item.shortDesc}`;
+        $('zoomCaption').style.color = state.zoomRemedy ? 'var(--ok)' : 'var(--high)';
+        $('zoomSub').textContent = `出處：${item.classicSource}`;
+      }
+
+      $('zoomBtnSha').addEventListener('click', () => {
+        const item = ITEMS.find((x) => x.id === state.zoomId);
+        if (!item) return;
+        state.zoomRemedy = false;
+        renderZoom(item);
+      });
+      $('zoomBtnOk').addEventListener('click', () => {
+        const item = ITEMS.find((x) => x.id === state.zoomId);
+        if (!item) return;
+        state.zoomRemedy = true;
+        renderZoom(item);
+      });
+      $('zoomOpenDetail').addEventListener('click', () => {
+        const id = state.zoomId;
+        closeZoom();
+        if (id) openModal(id);
+      });
+      $('zoomClose').addEventListener('click', closeZoom);
+      $('zoomModal').addEventListener('click', (e) => {
+        if (e.target === $('zoomModal')) closeZoom();
+      });
 
       // 渲染圖鑑卡片列表
       function renderCards() {
@@ -1189,8 +1367,9 @@
               <button type="button" class="toggle-btn ${!state.modalRemedy ? 'on-sha' : ''}" id="btnShowSha">❌ 問題禁忌格局圖</button>
               <button type="button" class="toggle-btn ${state.modalRemedy ? 'on-ok' : ''}" id="btnShowOk">✅ 化解改善示意圖</button>
             </div>
-            <div class="diagram-large" id="modalDiagramBox">
+            <div class="diagram-large" id="modalDiagramBox" title="點擊全螢幕放大">
               ${window.renderFengshuiDiagram(item.id, state.modalRemedy)}
+              <span class="zoom-hint" style="right:20px;bottom:14px;">🔍 全螢幕放大</span>
             </div>
             ${state.modalRemedy ? `<p class="remedy-caption">💡 化解重點：${item.remedyNote}</p>` : ''}
           </div>
@@ -1233,6 +1412,9 @@
           </div>
         `;
 
+        $('modalDiagramBox').addEventListener('click', () => {
+          openZoom(item.id, state.modalRemedy);
+        });
         $('btnShowSha').addEventListener('click', () => {
           state.modalRemedy = false;
           renderModalContent(item);
@@ -1265,7 +1447,10 @@
         if (e.target === $('detailModal')) closeModal();
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && state.modalId) closeModal();
+        if (e.key === 'Escape') {
+          if (state.zoomId) closeZoom();
+          else if (state.modalId) closeModal();
+        }
       });
 
       // 全景互動導覽圖
@@ -1331,18 +1516,27 @@
             <h3>🛡️ 您的專屬優先化解清單（依嚴重度排序，共 ${sorted.length} 項）</h3>
             ${sorted.map((it) => {
               const sev = SEV_LABEL[it.severity];
-              return `<div class="report-row">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                  <strong>${it.title} <span class="sev-tag ${sev.cls}">${sev.text}</span></strong>
-                  <button type="button" class="check-view-btn" data-open="${it.id}">看圖解詳情</button>
+              return `<div class="report-row" style="display:flex;gap:12px;align-items:flex-start;">
+                <div class="check-thumb" data-zoom="${it.id}" title="點擊放大圖解">
+                  ${window.renderFengshuiDiagram(it.id, true)}
+                  <span class="mini-z">🔍</span>
                 </div>
-                <div style="font-size:0.93rem;color:#145c3c;">✅ 建議解法：${it.remedyNote}</div>
-                <div style="font-size:0.88rem;color:var(--muted);margin-top:2px;">• ${it.remediesModern[0]}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <strong>${it.title} <span class="sev-tag ${sev.cls}">${sev.text}</span></strong>
+                    <button type="button" class="check-view-btn" data-open="${it.id}">典故與詳情</button>
+                  </div>
+                  <div style="font-size:0.93rem;color:#145c3c;">✅ 建議解法：${it.remedyNote}</div>
+                  <div style="font-size:0.88rem;color:var(--muted);margin-top:2px;">• ${it.remediesModern[0]}</div>
+                </div>
               </div>`;
             }).join('')}
           </div>`;
           reportEl.querySelectorAll('[data-open]').forEach((b) => {
             b.addEventListener('click', () => openModal(b.dataset.open));
+          });
+          reportEl.querySelectorAll('[data-zoom]').forEach((z) => {
+            z.addEventListener('click', () => openZoom(z.dataset.zoom, true));
           });
         } else {
           reportEl.innerHTML = '';
@@ -1358,11 +1552,15 @@
               const sev = SEV_LABEL[it.severity];
               return `<label class="check-item ${on ? 'checked' : ''}">
                 <input type="checkbox" data-cid="${it.id}" ${on ? 'checked' : ''}>
+                <div class="check-thumb" data-zoom="${it.id}" title="點擊放大圖解">
+                  ${window.renderFengshuiDiagram(it.id, false)}
+                  <span class="mini-z">🔍</span>
+                </div>
                 <div class="check-info">
                   <strong>${it.title}</strong> <span class="sev-tag ${sev.cls}">${sev.text}</span>
                   <span class="c-sub">${it.shortDesc}</span>
                 </div>
-                <button type="button" class="check-view-btn" data-open="${it.id}">圖解</button>
+                <button type="button" class="check-view-btn" data-open="${it.id}">典故</button>
               </label>`;
             }).join('')}
           </div>`;
@@ -1376,6 +1574,13 @@
             saveSet(STORE_CHECK, state.checked);
             renderCheckup();
             renderCards();
+          });
+        });
+        $('checkListArea').querySelectorAll('[data-zoom]').forEach((z) => {
+          z.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openZoom(z.dataset.zoom, false);
           });
         });
         $('checkListArea').querySelectorAll('[data-open]').forEach((b) => {

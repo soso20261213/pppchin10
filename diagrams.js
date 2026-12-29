@@ -422,7 +422,7 @@
       ${roomBox()}
       ${doorMark(152, 200, 56, '大門')}
       <rect x="144" y="31" width="72" height="6" fill="#4fa3c7"/>
-      ${txt(180, 27, '後門／大落地窗', 10.5, '#2b7a9e')}
+      ${txt(264, 26, '後門／大落地窗', 10.5, '#2b7a9e')}
       <rect x="64" y="88" width="52" height="68" rx="6" fill="#e5dfd3" stroke="${C.wallSoft}"/>
       ${txt(90, 126, '沙發', 10.5, C.muted)}
       ${!r ? `
@@ -589,7 +589,7 @@
     'bed-no-backing': (u, r) => wrap(u, C.bgIndoor, `
       ${roomBox()}
       <rect x="126" y="31" width="108" height="7" fill="#5db4d9"/>
-      ${txt(180, 26, '對外窗戶（或廁所水管牆）', 10.5, '#2b7a9e')}
+      ${txt(272, 26, '窗戶／廁所水管牆', 10, '#2b7a9e')}
       ${!r ? `
         ${bedIcon(130, 44, 100, 122)}
         ${shaArrow(u, 155, 24, 155, 58)}
@@ -695,7 +695,7 @@
     'kitchen-stove-no-back': (u, r) => wrap(u, C.bgIndoor, `
       ${roomBox()}
       <rect x="132" y="31" width="96" height="7" fill="#5db4d9"/>
-      ${txt(180, 26, '爐灶正後方開窗', 10.5, '#2b7a9e')}
+      ${txt(272, 26, '爐灶正後方開窗', 10.5, '#2b7a9e')}
       ${!r ? `
         <rect x="116" y="42" width="128" height="46" fill="#f3eee6" stroke="${C.wallSoft}"/>
         ${stoveIcon(150, 48, 60, 34)}
@@ -910,53 +910,121 @@
     return fn(uid, !!showRemedy);
   };
 
-  // 全景鳥瞰互動導覽圖（點選屋內外各區域直接篩出禁忌）
+  // 全景鳥瞰互動導覽圖（室內外皆繪製迷你建築家具小圖解，點選任區直接篩出禁忌）
   window.renderPanoramaMap = function (activeArea) {
-    const zone = (id, x, y, w, h, title, sub, fill, stroke) => {
+    const zone = (id, x, y, w, h, title, sub, fill, stroke, miniArt = '') => {
       const on = activeArea === id;
       return `<g class="pano-zone ${on ? 'active' : ''}" data-area="${id}" role="button" tabindex="0">
         <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${on ? '#d9f2e6' : fill}" stroke="${on ? C.ok : stroke}" stroke-width="${on ? 3.5 : 2}"/>
-        ${txt(x + w / 2, y + h / 2 - 4, title, 14, on ? '#0f5c3a' : C.ink)}
-        ${txt(x + w / 2, y + h / 2 + 15, sub, 11, on ? '#1a754d' : C.muted, 'middle', 500)}
+        ${miniArt}
+        ${txt(x + w / 2, y + h - 24, title, 13, on ? '#0f5c3a' : C.ink)}
+        ${txt(x + w / 2, y + h - 8, sub, 10.5, on ? '#1a754d' : C.muted, 'middle', 500)}
       </g>`;
     };
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" class="pano-svg" role="img" aria-label="房屋內外環境互動風水導覽圖">
-      <rect width="760" height="410" rx="16" fill="#edf4f3"/>
+    const artSurround = `
+      <g opacity="0.92">
+        <path d="M36,92 Q66,42 96,92 Z" fill="#89aa9e"/>
+        <path d="M74,92 Q108,34 142,92 Z" fill="#6b8f82"/>
+        <rect x="134" y="62" width="28" height="30" rx="2" fill="#d9c8b4" stroke="#856b4d" stroke-width="1.4"/>
+        <polygon points="130,62 148,48 166,62" fill="#b86b42"/>
+        ${plant(48, 86, 8)}${plant(118, 88, 7)}
+      </g>`;
+
+    const artExterior = `
+      <g opacity="0.94">
+        <rect x="592" y="38" width="38" height="54" rx="2" fill="#8fa4ab" stroke="#475c63" stroke-width="1.5"/>
+        <rect x="642" y="38" width="38" height="54" rx="2" fill="#8fa4ab" stroke="#475c63" stroke-width="1.5"/>
+        <rect x="630" y="38" width="12" height="54" fill="${C.shaSoft}"/>
+        <line x1="636" y1="42" x2="636" y2="90" stroke="${C.sha}" stroke-width="2.5" stroke-dasharray="4,3"/>
+        <line x1="704" y1="42" x2="704" y2="92" stroke="#4d5c61" stroke-width="4"/>
+        <line x1="690" y1="54" x2="718" y2="54" stroke="#4d5c61" stroke-width="2.2"/>
+        <line x1="690" y1="68" x2="718" y2="68" stroke="#4d5c61" stroke-width="2.2"/>
+      </g>`;
+
+    const artBedroom = `
+      <g>
+        <rect x="236" y="66" width="64" height="52" rx="4" fill="#d3e5eb" stroke="#537785" stroke-width="1.6"/>
+        <rect x="236" y="66" width="64" height="7" rx="2" fill="#8c5a2b"/>
+        <rect x="242" y="76" width="22" height="10" rx="3" fill="#fff" stroke="#9ab6c0"/>
+        <rect x="272" y="76" width="22" height="10" rx="3" fill="#fff" stroke="#9ab6c0"/>
+        <rect x="312" y="68" width="48" height="22" rx="3" fill="#e8dcc8" stroke="#857054" stroke-width="1.4"/>
+        <circle cx="336" cy="103" r="8" fill="#d9e7ec" stroke="#537785" stroke-width="1.4"/>
+      </g>`;
+
+    const artKitchen = `
+      <g>
+        <rect x="400" y="66" width="124" height="30" rx="4" fill="#f3eee6" stroke="#8a7a68" stroke-width="1.4"/>
+        <rect x="406" y="70" width="44" height="22" rx="3" fill="#fff3ee" stroke="${C.fire}" stroke-width="1.5"/>
+        <circle cx="420" cy="81" r="4.5" fill="none" stroke="${C.fire}" stroke-width="1.6"/>
+        <circle cx="436" cy="81" r="4.5" fill="none" stroke="${C.fire}" stroke-width="1.6"/>
+        <rect x="476" y="70" width="42" height="22" rx="3" fill="#eaf6fb" stroke="#2d89b5" stroke-width="1.5"/>
+        <rect x="482" y="74" width="30" height="14" rx="2" fill="#cde8f5"/>
+        <line x1="454" y1="81" x2="472" y2="81" stroke="${C.sha}" stroke-width="2" stroke-dasharray="3,2"/>
+      </g>`;
+
+    const artBath = `
+      <g>
+        <rect x="342" y="185" width="16" height="6" rx="1.5" fill="#d5e5ea" stroke="#4e8ca6" stroke-width="1.2"/>
+        <ellipse cx="350" cy="199" rx="7" ry="8.5" fill="#fff" stroke="#4e8ca6" stroke-width="1.4"/>
+        <rect x="388" y="186" width="30" height="19" rx="3" fill="#e3f3fa" stroke="#4e8ca6" stroke-width="1.4"/>
+        <circle cx="403" cy="195" r="2.2" fill="#4e8ca6"/>
+      </g>`;
+
+    const artLiving = `
+      <g>
+        <rect x="234" y="190" width="68" height="22" rx="5" fill="#e3d9c6" stroke="#8f7850" stroke-width="1.5"/>
+        <rect x="242" y="220" width="52" height="24" rx="4" fill="#fff" stroke="#b39f7d" stroke-width="1.4"/>
+        ${plant(240, 256, 7)}
+        <rect x="256" y="252" width="42" height="8" rx="2" fill="#6b7f87"/>
+      </g>`;
+
+    const artEntry = `
+      <g>
+        <rect x="462" y="190" width="60" height="8" rx="2" fill="#c88d52" stroke="#7d5126" stroke-width="1.2"/>
+        <rect x="466" y="210" width="52" height="34" fill="#ebe3d5" stroke="#857766" stroke-width="1.3"/>
+        <line x1="466" y1="219" x2="518" y2="219" stroke="#857766" stroke-width="1"/>
+        <line x1="466" y1="227" x2="518" y2="227" stroke="#857766" stroke-width="1"/>
+        <line x1="466" y1="236" x2="518" y2="236" stroke="#857766" stroke-width="1"/>
+        <path d="M472,258 A18,18 0 0,1 490,246" fill="none" stroke="${C.woodDark}" stroke-width="1.6" stroke-dasharray="3,2"/>
+      </g>`;
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 416" class="pano-svg" role="img" aria-label="房屋內外環境互動風水導覽圖">
+      <rect width="760" height="416" rx="16" fill="#edf4f3"/>
       <!-- 大環境馬路 -->
-      <path d="M 16 346 L 744 346 L 744 396 L 16 396 Z" fill="#6f7e84" rx="8"/>
-      <line x1="28" y1="371" x2="732" y2="371" stroke="#f6e7c1" stroke-width="2.5" stroke-dasharray="14,10"/>
-      ${zone('road', 210, 336, 340, 62, '🛣️ 大馬路・彎道・車道水勢', '點此查看：路沖、反弓、剪刀、割腳水', '#f5f1e6', '#3d4c52')}
+      <path d="M 16 350 L 744 350 L 744 402 L 16 402 Z" fill="#6f7e84" rx="8"/>
+      <line x1="28" y1="376" x2="732" y2="376" stroke="#f6e7c1" stroke-width="2.5" stroke-dasharray="14,10"/>
+      ${zone('road', 210, 342, 340, 62, '🛣️ 大馬路・彎道・車道水勢', '點此查看：路沖、反弓、剪刀、割腳水', '#f5f1e6', '#3d4c52')}
 
       <!-- 周邊大環境與室外形煞 -->
-      ${zone('surround', 20, 22, 168, 142, '⛰️ 周邊大環境', '醫院廟宇・地勢・孤峰', '#e2eceb', '#6d8a91')}
-      ${zone('exterior', 572, 22, 168, 142, '🏙️ 窗外室外形煞', '天斬・壁刀・電桿・陽台', '#e2eceb', '#6d8a91')}
+      ${zone('surround', 20, 22, 168, 146, '⛰️ 周邊大環境', '醫院廟宇・地勢・孤峰', '#e2eceb', '#6d8a91', artSurround)}
+      ${zone('exterior', 572, 22, 168, 146, '🏙️ 窗外室外形煞', '天斬・壁刀・電桿・陽台', '#e2eceb', '#6d8a91', artExterior)}
 
       <!-- 主屋體外框 -->
-      <rect x="206" y="22" width="348" height="292" rx="14" fill="#fffdf8" stroke="#1b4d5a" stroke-width="4.5"/>
+      <rect x="206" y="22" width="348" height="298" rx="14" fill="#fffdf8" stroke="#1b4d5a" stroke-width="4.5"/>
       ${txt(380, 44, '🏠 自家住宅平面圖（點擊任一空間檢視該區禁忌）', 13, '#1b4d5a')}
 
-      <!-- 室內各分區 -->
-      ${zone('bedroom', 222, 56, 152, 114, '🛏️ 臥室與書房', '壓樑・床頭・鏡・書桌', '#eef4f7', '#587c8a')}
-      ${zone('kitchen', 386, 56, 152, 114, '🔥 廚房與水火', '水火沖・灶靠・西北火', '#fdf0ea', '#c96f4b')}
-      ${zone('bath', 322, 178, 116, 62, '🚿 中央衛浴', '廁所居中・馬桶朝向', '#eaf4f7', '#4e8ca6')}
-      ${zone('living', 222, 178, 92, 122, '🛋️ 客廳', '穿堂・壓樑・軟裝', '#f7f3e8', '#a38958')}
-      ${zone('entry', 446, 178, 92, 122, '🚪 玄關門戶', '三見・門沖・樓梯', '#f5ede0', '#966c3e')}
-      <rect x="348" y="309" width="64" height="9" rx="2" fill="#8c5a2b"/>
-      ${txt(380, 298, '▲ 大門入口', 11.5, '#8c5a2b')}
+      <!-- 室內各分區（內含迷你家具與格局小圖解） -->
+      ${zone('bedroom', 222, 56, 152, 114, '🛏️ 臥室與書房', '壓樑・床頭・鏡・書桌', '#eef4f7', '#587c8a', artBedroom)}
+      ${zone('kitchen', 386, 56, 152, 114, '🔥 廚房與水火', '水火沖・灶靠・西北火', '#fdf0ea', '#c96f4b', artKitchen)}
+      ${zone('bath', 322, 178, 116, 70, '🚿 中央衛浴', '居中・馬桶朝向', '#eaf4f7', '#4e8ca6', artBath)}
+      ${zone('living', 222, 178, 92, 128, '🛋️ 客廳', '穿堂・壓樑・軟裝', '#f7f3e8', '#a38958', artLiving)}
+      ${zone('entry', 446, 178, 92, 128, '🚪 玄關', '三見・門沖・梯', '#f5ede0', '#966c3e', artEntry)}
+      <rect x="348" y="315" width="64" height="9" rx="2" fill="#8c5a2b"/>
+      ${txt(380, 304, '▲ 大門入口', 11.5, '#8c5a2b')}
 
       <!-- 左下／右下提示 -->
-      <rect x="20" y="182" width="168" height="132" rx="12" fill="#f7faf9" stroke="#c8dad7" stroke-width="1.5"/>
-      ${txt(104, 212, '💡 使用小提示', 13, '#0f4c5c')}
-      ${txt(104, 238, '點選圖上任何區域', 11.5, C.muted, 'middle', 500)}
-      ${txt(104, 258, '下方立即列出該處', 11.5, C.muted, 'middle', 500)}
-      ${txt(104, 278, '所有風水禁忌與解法', 11.5, C.muted, 'middle', 500)}
+      <rect x="20" y="186" width="168" height="134" rx="12" fill="#f7faf9" stroke="#c8dad7" stroke-width="1.5"/>
+      ${txt(104, 214, '💡 使用小提示', 13, '#0f4c5c')}
+      ${txt(104, 240, '點選室內或室外任一區', 11.5, C.muted, 'middle', 500)}
+      ${txt(104, 260, '下方立刻列出小圖解卡', 11.5, C.muted, 'middle', 500)}
+      ${txt(104, 280, '點圖即可全螢幕放大看', 11.5, C.muted, 'middle', 500)}
 
-      <rect x="572" y="182" width="168" height="132" rx="12" fill="#f7faf9" stroke="#c8dad7" stroke-width="1.5"/>
-      ${txt(656, 212, '🧭 順風順水口訣', 13, '#0f4c5c')}
-      ${txt(656, 238, '藏風聚氣・前明後靠', 11.5, C.muted, 'middle', 500)}
-      ${txt(656, 258, '明廳暗房・潔污分離', 11.5, C.muted, 'middle', 500)}
-      ${txt(656, 278, '水火相濟・以人為本', 11.5, C.muted, 'middle', 500)}
+      <rect x="572" y="186" width="168" height="134" rx="12" fill="#f7faf9" stroke="#c8dad7" stroke-width="1.5"/>
+      ${txt(656, 214, '🧭 順風順水口訣', 13, '#0f4c5c')}
+      ${txt(656, 240, '藏風聚氣・前明後靠', 11.5, C.muted, 'middle', 500)}
+      ${txt(656, 260, '明廳暗房・潔污分離', 11.5, C.muted, 'middle', 500)}
+      ${txt(656, 280, '水火相濟・以人為本', 11.5, C.muted, 'middle', 500)}
     </svg>`;
   };
 
