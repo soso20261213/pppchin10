@@ -177,20 +177,49 @@
 
     /* 主內容區 */
     main {
-      max-width: 1180px;
+      max-width: 1260px;
       margin: 0 auto;
       padding: 18px 14px 64px;
     }
     .view { display: none; }
     .view.on { display: block; }
 
+    /* 圖鑑雙欄配置：左側主內容 ＋ 右側固定分類側欄 */
+    .guide-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 232px;
+      gap: 18px;
+      align-items: start;
+    }
+    .guide-main { min-width: 0; }
+    .cat-sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 3px 12px rgba(27, 47, 53, 0.05);
+    }
+    .cat-sidebar-title {
+      margin: 0 0 10px;
+      padding: 0 4px 8px;
+      border-bottom: 1.5px solid #efeae0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     /* 搜尋與篩選區 */
     .filter-panel {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
       box-shadow: 0 3px 12px rgba(27, 47, 53, 0.05);
     }
     .search-row {
@@ -198,7 +227,6 @@
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 12px;
     }
     .search-box {
       flex: 1 1 240px;
@@ -261,27 +289,27 @@
 
     .cat-bar {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
+      flex-direction: column;
+      gap: 7px;
     }
     .cat-pill {
-      flex: 0 0 auto;
-      display: inline-flex;
+      width: 100%;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      border: 1.5px solid #d8d0c1;
+      border: 1.5px solid #e3dcd0;
       background: #fcfaf5;
       color: var(--ink);
-      border-radius: 12px;
-      padding: 8px 13px;
+      border-radius: 11px;
+      padding: 9px 11px;
       font-size: 0.92rem;
       font-weight: 800;
       cursor: pointer;
+      text-align: left;
       transition: all 0.14s ease;
     }
-    .cat-pill:hover { border-color: var(--primary); }
+    .cat-pill:hover { border-color: var(--primary); background: #f3f9fa; }
     .cat-pill.on {
       background: var(--gold-soft);
       border-color: var(--gold);
@@ -289,8 +317,17 @@
       box-shadow: 0 2px 6px rgba(212, 163, 89, 0.25);
     }
     .cat-pill small {
-      font-weight: 700;
-      opacity: 0.78;
+      font-weight: 800;
+      background: rgba(15, 76, 92, 0.09);
+      color: var(--primary);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    .cat-pill.on small {
+      background: rgba(140, 90, 15, 0.16);
+      color: #5b3b06;
     }
 
     .summary-strip {
@@ -968,6 +1005,21 @@
       color: var(--muted);
     }
 
+    @media (max-width: 880px) {
+      .guide-layout {
+        grid-template-columns: 1fr;
+      }
+      .cat-sidebar {
+        position: static;
+        order: -1;
+      }
+      .cat-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+    }
+
     @media (max-width: 640px) {
       header h1 { font-size: 1.32rem; }
       .nav-wrap { justify-content: flex-start; }
@@ -991,7 +1043,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v2.4</span></h1>
+      <h1>順風順水 <span class="ver">v2.5</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -1004,7 +1056,7 @@
 
   <nav class="main-nav" aria-label="主功能分頁">
     <div class="nav-wrap">
-      <button type="button" class="nav-btn on" data-tab="guide">📖 禁忌圖鑑 <span class="nav-badge" id="navTotal">57</span></button>
+      <button type="button" class="nav-btn on" data-tab="guide">📖 禁忌圖鑑 <span class="nav-badge" id="navTotal">59</span></button>
       <button type="button" class="nav-btn" data-tab="pano">🗺️ 屋宅互動找煞</button>
       <button type="button" class="nav-btn" data-tab="check">✅ 看房居家體檢 <span class="nav-badge" id="navChecked">0</span></button>
       <button type="button" class="nav-btn" data-tab="classics">📜 典籍・草皮與速算</button>
@@ -1012,32 +1064,43 @@
   </nav>
 
   <main>
-    <!-- 分頁一：禁忌圖鑑 -->
+    <!-- 分頁一：禁忌圖鑑（左主區 ＋ 右側固定分類欄） -->
     <section id="view-guide" class="view on">
-      <div class="filter-panel">
-        <div class="search-row">
-          <div class="search-box">
-            <span>🔍</span>
-            <input id="searchInput" type="search" placeholder="精準搜尋關鍵字（例：床、池塘、落地鏡、樓梯、滴水房、草皮、穿堂）" autocomplete="off">
-            <button type="button" id="clearSearch" class="clear-btn" aria-label="清除搜尋">✕</button>
+      <div class="guide-layout">
+        <div class="guide-main">
+          <div class="filter-panel">
+            <div class="search-row">
+              <div class="search-box">
+                <span>🔍</span>
+                <input id="searchInput" type="search" placeholder="精準搜尋關鍵字（例：床、池塘、落地鏡、正門對桿、雙大門、窗戶、滴水房）" autocomplete="off">
+                <button type="button" id="clearSearch" class="clear-btn" aria-label="清除搜尋">✕</button>
+              </div>
+              <div class="sev-row" id="sevRow">
+                <button type="button" class="sev-chip on" data-sev="all">全部等級</button>
+                <button type="button" class="sev-chip" data-sev="high">🔴 重煞優先避</button>
+                <button type="button" class="sev-chip" data-sev="medium">🟠 中煞宜化解</button>
+                <button type="button" class="sev-chip" data-sev="low">🟡 輕煞留意</button>
+                <button type="button" class="sev-chip fav-chip" id="favFilterBtn">⭐ 只看收藏</button>
+              </div>
+            </div>
           </div>
-          <div class="sev-row" id="sevRow">
-            <button type="button" class="sev-chip on" data-sev="all">全部等級</button>
-            <button type="button" class="sev-chip" data-sev="high">🔴 重煞優先避</button>
-            <button type="button" class="sev-chip" data-sev="medium">🟠 中煞宜化解</button>
-            <button type="button" class="sev-chip" data-sev="low">🟡 輕煞留意</button>
-            <button type="button" class="sev-chip fav-chip" id="favFilterBtn">⭐ 只看收藏</button>
+
+          <div class="summary-strip">
+            <span id="resultCount">顯示 <strong>59</strong> 則風水禁忌（點擊小圖可全螢幕放大）</span>
+            <span id="catHint"></span>
           </div>
+
+          <div class="card-grid" id="cardGrid"></div>
         </div>
-        <div class="cat-bar" id="catBar"></div>
-      </div>
 
-      <div class="summary-strip">
-        <span id="resultCount">顯示 <strong>42</strong> 則風水禁忌（點擊卡片可放大看「禁忌 vs 化解」雙圖與典故）</span>
-        <span id="catHint"></span>
+        <aside class="cat-sidebar" aria-label="風水禁忌分類清單">
+          <div class="cat-sidebar-title">
+            <span>📂 禁忌項目分類</span>
+            <span style="font-size:0.78rem;color:var(--muted);">共 7 大類</span>
+          </div>
+          <div class="cat-bar" id="catBar"></div>
+        </aside>
       </div>
-
-      <div class="card-grid" id="cardGrid"></div>
     </section>
 
     <!-- 分頁二：屋宅互動找煞 -->
@@ -1183,8 +1246,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.4"></script>
-  <script src="diagrams.js?v=2.4"></script>
+  <script src="data.js?v=2.5"></script>
+  <script src="diagrams.js?v=2.5"></script>
   <script>
     (function () {
       const ITEMS = window.FENGSHUI_ITEMS || [];
@@ -1271,13 +1334,13 @@
         return c ? `${c.icon} ${c.name}` : catId;
       }
 
-      // 渲染分類膠囊
+      // 渲染分類膠囊（右側直列清單）
       function renderCats() {
         const bar = $('catBar');
         bar.innerHTML = CATS.map((c) => {
           const cnt = c.id === 'all' ? ITEMS.length : ITEMS.filter((x) => x.category === c.id).length;
           return `<button type="button" class="cat-pill ${state.cat === c.id ? 'on' : ''}" data-cat="${c.id}">
-            <span>${c.icon} ${c.name}</span><small>(${cnt})</small>
+            <span>${c.icon} ${c.name}</span><small>${cnt}</small>
           </button>`;
         }).join('');
         bar.querySelectorAll('.cat-pill').forEach((btn) => {
@@ -1285,6 +1348,10 @@
             state.cat = btn.dataset.cat;
             renderCats();
             renderCards();
+            if (window.innerWidth > 880) {
+              const gridTop = $('view-guide').getBoundingClientRect().top + window.scrollY - 70;
+              if (window.scrollY > gridTop + 120) window.scrollTo({ top: gridTop, behavior: 'smooth' });
+            }
           });
         });
       }

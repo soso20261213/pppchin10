@@ -402,20 +402,26 @@
     `, r ? '✅ 雙層氣密隔音＋空氣清淨' : '❌ 高架攔腰橫切（穿心煞）', r),
 
     'outdoor-pole-tree': (u, r) => wrap(u, C.bgOutdoor, `
-      ${houseTop(92, 42, 176, 94, '自家門面')}
+      ${houseTop(92, 42, 176, 94, r ? '' : '自家正門面')}
       <rect x="160" y="132" width="40" height="7" fill="${C.woodDark}"/>
-      ${txt(180, 124, '大門正中', 10, C.woodDark)}
       ${!r ? `
+        ${txt(180, 124, '大門正中', 10, C.woodDark)}
         <circle cx="180" cy="176" r="14" fill="#5e6b70" stroke="${C.sha}" stroke-width="2.5"/>
         ${txt(180, 180, '桿', 11, '#fff')}
         ${shaArrow(u, 180, 160, 180, 142)}
-        ${txt(266, 176, '電桿／粗樹正對門心', 10.5, C.sha)}
+        ${txt(274, 176, '電桿／路燈正對門心', 10, C.sha)}
       ` : `
-        ${plant(110, 172, 13)}${plant(250, 172, 13)}
-        <rect x="162" y="106" width="36" height="10" rx="3" fill="${C.ok}"/>
-        ${txt(180, 198, '樹木移栽兩側・門內格柵柔化', 10.5, C.ok)}
+        ${txt(180, 74, '自家正門面', 11.5, C.houseRoof)}
+        <rect x="150" y="106" width="60" height="9" rx="3" fill="${C.ok}"/>
+        ${txt(180, 99, '門內玄關屏風', 9.5, C.ok)}
+        <circle cx="180" cy="126" r="5" fill="#f7c95c" stroke="${C.ok}"/>
+        ${plant(134, 154, 11)}${plant(226, 154, 11)}
+        <circle cx="180" cy="180" r="11" fill="#88989e"/>
+        ${txt(180, 184, '桿', 9.5, '#fff')}
+        ${txt(288, 158, '兩側圓葉盆栽', 9.5, C.ok)}
+        ${txt(180, 208, '申請移桿／門內屏風＋兩側綠植＋暖燈', 9.8, C.ok)}
       `}
-    `, r ? '✅ 樹木移兩側・玄關格柵轉氣' : '❌ 電桿大樹正對門心', r),
+    `, r ? '✅ 屏風＋兩側綠植＋暖燈化煞' : '❌ 電桿路燈大樹正對門心', r),
 
     // 3. 室內格局
     'indoor-through-hall': (u, r) => wrap(u, C.bgIndoor, `
@@ -1081,6 +1087,51 @@
         ${txt(110, 66, '排氣朝外＋氣密門＋靜音防壓捲門', 10, C.ok)}
       `}
     `, r ? '✅ 排氣朝外＋保留明亮人行通道' : '❌ 車尾廢氣入廳・車庫堵動線', r),
+
+    'yard-outer-door-count': (u, r) => wrap(u, C.bgOutdoor, `
+      ${houseTop(72, 48, 216, 108, '自家住宅')}
+      ${!r ? `
+        <rect x="110" y="151" width="46" height="8" fill="${C.sha}"/>
+        <rect x="204" y="151" width="46" height="8" fill="${C.sha}"/>
+        ${txt(133, 174, '大門 1', 10, C.sha)}
+        ${txt(227, 174, '大門 2', 10, C.sha)}
+        ${txt(180, 134, '並排雙口成「哭」字', 10.5, C.sha)}
+        ${txt(180, 198, '同面雙大門散氣・或三門直貫漏財', 10, C.sha)}
+      ` : `
+        <rect x="148" y="151" width="64" height="8" fill="${C.ok}"/>
+        ${txt(180, 174, '唯一主大門（氣派納財）', 10.5, C.ok)}
+        <rect x="242" y="45" width="28" height="6" fill="#7aa892"/>
+        ${txt(268, 36, '側後小工作門', 9.5, C.ok)}
+        ${txt(180, 198, '正面單一主門・後門較小錯位不直通', 10, C.ok)}
+      `}
+    `, r ? '✅ 單一主大門＋錯位小後門' : '❌ 同面雙大門・三門直通', r),
+
+    'yard-window-forms': (u, r) => wrap(u, C.bgIndoor, `
+      ${!r ? `
+        <polygon points="44,146 92,62 140,146" fill="#d9edf5" stroke="${C.sha}" stroke-width="2.5"/>
+        ${txt(92, 166, '尖三角異形窗', 10, C.sha)}
+        <rect x="164" y="64" width="66" height="82" fill="#d9edf5" stroke="${C.sha}" stroke-width="2.2"/>
+        <line x1="180" y1="64" x2="180" y2="146" stroke="${C.wallSoft}" stroke-width="2"/>
+        <line x1="197" y1="64" x2="197" y2="146" stroke="${C.wallSoft}" stroke-width="2"/>
+        <line x1="214" y1="64" x2="214" y2="146" stroke="${C.wallSoft}" stroke-width="2"/>
+        <line x1="164" y1="92" x2="230" y2="92" stroke="${C.wallSoft}" stroke-width="2"/>
+        <line x1="164" y1="118" x2="230" y2="118" stroke="${C.wallSoft}" stroke-width="2"/>
+        ${txt(197, 166, '密鐵窗如牢籠', 10, C.sha)}
+        <rect x="254" y="64" width="66" height="82" fill="#fffdf8" stroke="${C.sha}" stroke-width="2.2"/>
+        <polygon points="254,64 294,84 294,128 254,146" fill="#bce0f0" stroke="${C.sha}" stroke-width="1.8"/>
+        ${txt(287, 166, '內開壓迫撞頭', 10, C.sha)}
+        ${txt(180, 198, '尖角火煞・密鐵窗難逃生・內開壓氣', 10, C.sha)}
+      ` : `
+        <rect x="48" y="64" width="114" height="82" rx="4" fill="#e5f4fa" stroke="${C.ok}" stroke-width="2.5"/>
+        <line x1="105" y1="64" x2="105" y2="146" stroke="${C.ok}" stroke-width="2"/>
+        ${okArrow(u, 82, 105, 62, 105)}${okArrow(u, 128, 105, 148, 105)}
+        ${txt(105, 166, '方正橫拉氣密窗', 10.5, C.ok)}
+        <rect x="196" y="64" width="116" height="82" rx="4" fill="#e5f4fa" stroke="${C.ok}" stroke-width="2.5"/>
+        <polygon points="196,64 254,50 254,132 196,146" fill="#c7e8f5" stroke="${C.ok}" stroke-width="1.8" opacity="0.85"/>
+        ${txt(254, 166, '方正外推窗＋逃生口', 10.5, C.ok)}
+        ${txt(180, 198, '方正外推／橫拉氣密窗・隱形防墜兼顧逃生', 10, C.ok)}
+      `}
+    `, r ? '✅ 方正外推／橫拉氣密窗' : '❌ 尖三角窗・密鐵窗・內開窗', r),
 
     // 軟裝與日常細節擴充（4則）
     'detail-wealth-corner': (u, r) => wrap(u, C.bgIndoor, `
