@@ -1,0 +1,991 @@
+// 順風順水（pppchin10）專屬原創 SVG 視覺圖解引擎 v2.0
+// 共涵蓋 42 則風水禁忌（含禁忌／化解雙態切換）＋ 全景互動導覽圖 ＋ 四象方位圖
+(function () {
+  const C = {
+    bgIndoor: '#faf6ee',
+    bgOutdoor: '#edf5f4',
+    wall: '#2b3d42',
+    wallSoft: '#4f6870',
+    houseFill: '#fffdf8',
+    houseRoof: '#1c5d6b',
+    houseRoof2: '#7a8f96',
+    road: '#6b7a80',
+    roadLine: '#f6e7c1',
+    water: '#6bb8d6',
+    sha: '#cf3434',
+    shaSoft: 'rgba(207, 52, 52, 0.14)',
+    ok: '#1c8759',
+    okSoft: 'rgba(28, 135, 89, 0.16)',
+    wood: '#c88d52',
+    woodDark: '#8c5a2b',
+    bed: '#d7e7ec',
+    bedPillow: '#ffffff',
+    fire: '#e55c2e',
+    gold: '#d4a045',
+    plant: '#2f8c56',
+    plantLight: '#59b57d',
+    ink: '#1f3339',
+    muted: '#5d737a'
+  };
+
+  function defs(uid) {
+    return `<defs>
+      <marker id="ar-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M1,1.5 L9,5 L1,8.5 Z" fill="${C.sha}"/>
+      </marker>
+      <marker id="ao-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M1,1.5 L9,5 L1,8.5 Z" fill="${C.ok}"/>
+      </marker>
+      <pattern id="beam-${uid}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#d9c6a5"/>
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#9e7f52" stroke-width="2.5"/>
+      </pattern>
+    </defs>`;
+  }
+
+  function wrap(uid, bg, body, badgeText, isRemedy) {
+    const badgeColor = isRemedy ? C.ok : C.sha;
+    const badgeBg = isRemedy ? '#e7f7ef' : '#fdecec';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="${badgeText}">
+      ${defs(uid)}
+      <rect width="360" height="220" rx="12" fill="${bg}"/>
+      ${body}
+      <g transform="translate(10,10)">
+        <rect x="0" y="0" width="${Math.min(188, badgeText.length * 12 + 24)}" height="24" rx="12" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.2"/>
+        <text x="12" y="16" font-size="11.5" font-weight="700" fill="${badgeColor}" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">${badgeText}</text>
+      </g>
+    </svg>`;
+  }
+
+  const txt = (x, y, s, size = 11, color = C.ink, anchor = 'middle', weight = 700) =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${color}" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">${s}</text>`;
+
+  const shaArrow = (uid, x1, y1, x2, y2, dash = '6,4') =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.sha}" stroke-width="3" stroke-dasharray="${dash}" marker-end="url(#ar-${uid})"/>`;
+
+  const okArrow = (uid, x1, y1, x2, y2) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.ok}" stroke-width="2.8" marker-end="url(#ao-${uid})"/>`;
+
+  const houseTop = (x, y, w, h, label = '自家', accent = C.houseRoof) => `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.houseFill}" stroke="${accent}" stroke-width="2.5"/>
+    <rect x="${x}" y="${y}" width="${w}" height="10" rx="2" fill="${accent}"/>
+    ${label ? txt(x + w / 2, y + h / 2 + 6, label, 12, accent) : ''}
+  `;
+
+  const plant = (cx, cy, r = 11) => `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.plant}" opacity="0.92"/>
+    <circle cx="${cx - r * 0.35}" cy="${cy - r * 0.2}" r="${r * 0.55}" fill="${C.plantLight}"/>
+    <circle cx="${cx + r * 0.3}" cy="${cy + r * 0.25}" r="${r * 0.45}" fill="#1f6e42"/>
+  `;
+
+  const screen = (x, y, w, h, label = '屏風') => `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${C.ok}" stroke="#125e3c" stroke-width="1.5"/>
+    ${label ? txt(x + w / 2, y - 5, label, 10, C.ok) : ''}
+  `;
+
+  const roomBox = (x = 46, y = 34, w = 268, h = 166) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.houseFill}" stroke="${C.wall}" stroke-width="4"/>`;
+
+  const bedIcon = (x, y, w, h, horiz = false) => horiz
+    ? `<g>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${C.bed}" stroke="${C.wallSoft}" stroke-width="2"/>
+        <rect x="${x}" y="${y}" width="10" height="${h}" rx="2" fill="${C.woodDark}"/>
+        <rect x="${x + 14}" y="${y + 7}" width="16" height="${h / 2 - 10}" rx="4" fill="${C.bedPillow}" stroke="#a7c0c8"/>
+        <rect x="${x + 14}" y="${y + h / 2 + 3}" width="16" height="${h / 2 - 10}" rx="4" fill="${C.bedPillow}" stroke="#a7c0c8"/>
+        ${txt(x + w * 0.62, y + h / 2 + 4, '睡床', 11, C.ink)}
+      </g>`
+    : `<g>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${C.bed}" stroke="${C.wallSoft}" stroke-width="2"/>
+        <rect x="${x}" y="${y}" width="${w}" height="10" rx="2" fill="${C.woodDark}"/>
+        <rect x="${x + 8}" y="${y + 14}" width="${w / 2 - 12}" height="16" rx="4" fill="${C.bedPillow}" stroke="#a7c0c8"/>
+        <rect x="${x + w / 2 + 4}" y="${y + 14}" width="${w / 2 - 12}" height="16" rx="4" fill="${C.bedPillow}" stroke="#a7c0c8"/>
+        ${txt(x + w / 2, y + h * 0.68, '睡床', 11, C.ink)}
+      </g>`;
+
+  const stoveIcon = (x, y, w = 52, h = 34) => `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fff3ee" stroke="${C.fire}" stroke-width="2"/>
+    <circle cx="${x + w * 0.32}" cy="${y + h * 0.52}" r="7" fill="none" stroke="${C.fire}" stroke-width="2"/>
+    <circle cx="${x + w * 0.7}" cy="${y + h * 0.52}" r="7" fill="none" stroke="${C.fire}" stroke-width="2"/>
+    <circle cx="${x + w * 0.32}" cy="${y + h * 0.52}" r="2.5" fill="${C.fire}"/>
+    <circle cx="${x + w * 0.7}" cy="${y + h * 0.52}" r="2.5" fill="${C.fire}"/>
+  `;
+
+  const sinkIcon = (x, y, w = 48, h = 34) => `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#eaf6fb" stroke="#2d89b5" stroke-width="2"/>
+    <rect x="${x + 7}" y="${y + 7}" width="${w - 14}" height="${h - 14}" rx="4" fill="#cde8f5" stroke="#2d89b5" stroke-width="1.3"/>
+    <circle cx="${x + w / 2}" cy="${y + h / 2}" r="2.5" fill="#2d89b5"/>
+  `;
+
+  const toiletIcon = (cx, cy) => `
+    <rect x="${cx - 12}" y="${cy - 18}" width="24" height="9" rx="2" fill="#e5eff2" stroke="${C.wallSoft}" stroke-width="1.6"/>
+    <ellipse cx="${cx}" cy="${cy + 1}" rx="11" ry="13" fill="#ffffff" stroke="${C.wallSoft}" stroke-width="1.8"/>
+    <ellipse cx="${cx}" cy="${cy + 1}" rx="6.5" ry="8" fill="#d9eef5"/>
+  `;
+
+  const doorMark = (x, y, w, label = '大門', color = C.woodDark) => `
+    <rect x="${x}" y="${y - 3}" width="${w}" height="6" fill="${color}" rx="1.5"/>
+    ${label ? txt(x + w / 2, y + 16, label, 10.5, color) : ''}
+  `;
+
+  // 42 則專屬圖解建構表
+  const DRAWERS = {
+    // 1. 座落大環境
+    'macro-road-clash': (u, r) => wrap(u, C.bgOutdoor, `
+      <rect x="30" y="135" width="300" height="36" fill="${C.road}"/>
+      <rect x="158" y="135" width="44" height="85" fill="${C.road}"/>
+      <line x1="35" y1="153" x2="325" y2="153" stroke="${C.roadLine}" stroke-width="2" stroke-dasharray="10,8"/>
+      <line x1="180" y1="155" x2="180" y2="218" stroke="${C.roadLine}" stroke-width="2" stroke-dasharray="8,6"/>
+      ${houseTop(135, 42, 90, 62, '自家住宅')}
+      <rect x="167" y="101" width="26" height="6" fill="${C.woodDark}"/>
+      ${!r ? `
+        ${shaArrow(u, 180, 210, 180, 112)}
+        ${txt(245, 194, '直路車流・風煞直衝', 11, C.sha)}
+      ` : `
+        <rect x="128" y="116" width="104" height="10" rx="4" fill="${C.ok}"/>
+        ${plant(136, 121, 8)}${plant(158, 121, 8)}${plant(180, 121, 8)}${plant(202, 121, 8)}${plant(224, 121, 8)}
+        <rect x="223" y="65" width="6" height="22" fill="${C.ok}"/>
+        ${okArrow(u, 255, 76, 232, 76)}
+        ${txt(275, 62, '改側門＋綠籬緩衝', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 矮牆綠籬＋改側門' : '❌ 直路正衝大門', r),
+
+    'macro-reverse-bow': (u, r) => wrap(u, C.bgOutdoor, `
+      <path d="M 18 190 Q 180 78 342 190" fill="none" stroke="${C.road}" stroke-width="34"/>
+      <path d="M 18 190 Q 180 78 342 190" fill="none" stroke="${C.roadLine}" stroke-width="2" stroke-dasharray="10,8"/>
+      ${houseTop(138, 36, 84, 52, '自家（外側）')}
+      ${txt(180, 198, '弧形彎道／高架（玉帶內側在下方）', 10.5, C.muted)}
+      ${!r ? `
+        <path d="M 110 112 Q 180 86 250 112" fill="none" stroke="${C.sha}" stroke-width="3" stroke-dasharray="6,4"/>
+        ${shaArrow(u, 180, 118, 180, 94)}
+        ${txt(285, 72, '反弓如鐮刀切過', 11, C.sha)}
+      ` : `
+        ${plant(132, 100, 9)}${plant(156, 95, 9)}${plant(180, 93, 9)}${plant(204, 95, 9)}${plant(228, 100, 9)}
+        ${txt(285, 72, '圓葉綠籬柔化緩衝', 11, C.ok)}
+      `}
+    `, r ? '✅ 退縮種植圓葉綠籬' : '❌ 彎道外側反弓煞', r),
+
+    'macro-scissors': (u, r) => wrap(u, C.bgOutdoor, `
+      <polygon points="180,210 38,30 78,30 180,162 282,30 322,30" fill="${C.road}"/>
+      <line x1="58" y1="32" x2="180" y2="186" stroke="${C.roadLine}" stroke-width="2" stroke-dasharray="8,6"/>
+      <line x1="302" y1="32" x2="180" y2="186" stroke="${C.roadLine}" stroke-width="2" stroke-dasharray="8,6"/>
+      ${!r ? `
+        <polygon points="180,148 128,44 232,44" fill="${C.houseFill}" stroke="${C.sha}" stroke-width="2.5"/>
+        ${txt(180, 82, '銳角屋宅', 11.5, C.sha)}
+        ${shaArrow(u, 108, 130, 150, 100)}
+        ${shaArrow(u, 252, 130, 210, 100)}
+        ${txt(180, 206, '兩路夾角小於 90° 如剪刀', 10.5, C.sha)}
+      ` : `
+        <rect x="136" y="42" width="88" height="62" rx="4" fill="${C.houseFill}" stroke="${C.ok}" stroke-width="2.5"/>
+        ${txt(180, 76, '方正退縮區', 11, C.ok)}
+        <path d="M 152 108 Q 180 144 208 108 Z" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="2"/>
+        ${plant(180, 118, 9)}
+        ${txt(180, 206, '尖角改圓弧花台・室內拉方正', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 尖角退縮作圓弧花台' : '❌ Y字銳角剪刀夾屋', r),
+
+    'macro-yin-yang-extreme': (u, r) => wrap(u, C.bgOutdoor, `
+      <rect x="26" y="64" width="84" height="92" rx="6" fill="#e6e2ec" stroke="#6c5f80" stroke-width="2"/>
+      ${txt(68, 96, '醫院／墓地', 11, '#584b6b')}
+      ${txt(68, 116, '（獨陰過重）', 10, '#6c5f80')}
+      <rect x="250" y="64" width="84" height="92" rx="6" fill="#fce9dc" stroke="#c85c28" stroke-width="2"/>
+      ${txt(292, 96, '廟宇／電塔', 11, '#b34c1c')}
+      ${txt(292, 116, '（孤陽過烈）', 10, '#c85c28')}
+      ${houseTop(140, 72, 80, 76, '自家住宅')}
+      ${!r ? `
+        ${shaArrow(u, 112, 110, 136, 110)}
+        ${shaArrow(u, 248, 110, 224, 110)}
+        ${txt(180, 184, '過陰寒濕或過陽喧噪皆難休養', 11, C.sha)}
+      ` : `
+        <rect x="132" y="64" width="96" height="92" rx="10" fill="none" stroke="${C.ok}" stroke-width="2.5" stroke-dasharray="5,3"/>
+        ${plant(134, 110, 8)}${plant(226, 110, 8)}
+        ${txt(180, 184, '氣密窗＋柔光暖燈＋綠植隔絕調氣', 11, C.ok)}
+      `}
+    `, r ? '✅ 氣密窗＋暖燈綠植調和' : '❌ 緊鄰獨陰／孤陽設施', r),
+
+    'macro-lone-peak': (u, r) => wrap(u, C.bgOutdoor, `
+      <line x1="20" y1="184" x2="340" y2="184" stroke="${C.wallSoft}" stroke-width="2"/>
+      <rect x="36" y="138" width="38" height="46" fill="#c7d5d9" stroke="${C.wallSoft}"/>
+      <rect x="86" y="42" width="44" height="142" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(108, 115, '孤峰', 11, C.houseRoof)}
+      <rect x="140" y="142" width="32" height="42" fill="#c7d5d9" stroke="${C.wallSoft}"/>
+      <rect x="206" y="46" width="38" height="138" fill="#a8bcc2" stroke="${C.wallSoft}" stroke-width="1.8"/>
+      <rect x="292" y="46" width="38" height="138" fill="#a8bcc2" stroke="${C.wallSoft}" stroke-width="1.8"/>
+      <rect x="248" y="120" width="40" height="64" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(268, 156, '凹風', 11, C.houseRoof)}
+      ${!r ? `
+        ${shaArrow(u, 44, 68, 82, 68)}
+        ${shaArrow(u, 174, 68, 134, 68)}
+        ${shaArrow(u, 268, 56, 268, 114)}
+        ${txt(180, 204, '左：孤高受風無靠 ｜ 右：兩高夾低壓迫', 10.5, C.sha)}
+      ` : `
+        <rect x="82" y="40" width="52" height="144" rx="4" fill="none" stroke="${C.ok}" stroke-width="2" stroke-dasharray="4,3"/>
+        <circle cx="268" cy="108" r="10" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(268, 112, '光', 10, C.ok)}
+        ${txt(180, 204, '抗風氣密窗＋補光除濕・室內背靠實牆', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 防風氣密＋補光補靠山' : '❌ 孤峰受風・兩高夾低', r),
+
+    'macro-front-high-back-low': (u, r) => wrap(u, C.bgOutdoor, `
+      <polygon points="20,185 170,130 340,185" fill="#d9e5df" opacity="0.5"/>
+      <line x1="20" y1="126" x2="340" y2="178" stroke="${C.wallSoft}" stroke-width="2.5"/>
+      <rect x="52" y="42" width="66" height="94" fill="#9fb4ba" stroke="${C.wall}" stroke-width="2"/>
+      ${txt(85, 92, '前方高樓', 11, '#fff')}
+      <rect x="160" y="96" width="76" height="58" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(198, 128, '自家', 12, C.houseRoof)}
+      ${txt(292, 148, '後方低陷空曠', 10.5, C.muted)}
+      ${!r ? `
+        ${shaArrow(u, 124, 72, 156, 105)}
+        ${shaArrow(u, 240, 126, 288, 156)}
+        ${txt(180, 204, '前擋採光壓迫・後空無依靠', 11, C.sha)}
+      ` : `
+        <rect x="238" y="96" width="12" height="58" rx="3" fill="${C.ok}"/>
+        ${txt(292, 118, '後牆掛高山圖補靠山', 10, C.ok)}
+        ${txt(180, 204, '室內淺色提亮＋後牆補靠山意象', 11, C.ok)}
+      `}
+    `, r ? '✅ 後牆補靠山＋室內補亮' : '❌ 前高後低・前阻後空', r),
+
+    'macro-no-mingtang': (u, r) => wrap(u, C.bgOutdoor, `
+      <rect x="46" y="42" width="110" height="136" fill="#8b9ea4" stroke="${C.wall}" stroke-width="2.5"/>
+      ${txt(101, 114, '緊貼高牆／鄰棟', 11.5, '#fff')}
+      <rect x="180" y="66" width="124" height="112" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(242, 122, '自家住宅', 12, C.houseRoof)}
+      <rect x="177" y="102" width="6" height="32" fill="${C.woodDark}"/>
+      ${!r ? `
+        ${shaArrow(u, 160, 118, 174, 118)}
+        ${txt(168, 56, '間距極窄', 10.5, C.sha)}
+        ${txt(180, 202, '開門見壁・缺乏明堂採光與對流', 11, C.sha)}
+      ` : `
+        <rect x="156" y="54" width="7" height="114" fill="${C.plantLight}"/>
+        <rect x="188" y="88" width="44" height="62" rx="4" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.6"/>
+        ${txt(210, 122, '內明堂', 10.5, C.ok)}
+        ${txt(180, 202, '對牆淺色綠化＋玄關留白造內明堂', 11, C.ok)}
+      `}
+    `, r ? '✅ 營造明亮內明堂＋牆面綠化' : '❌ 屋前緊貼高牆無明堂', r),
+
+    'macro-cutting-water': (u, r) => wrap(u, C.bgOutdoor, `
+      <rect x="115" y="44" width="130" height="86" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(180, 88, '住宅大樓', 12, C.houseRoof)}
+      <path d="M 20 144 Q 90 132 180 144 T 340 144 L 340 178 Q 250 166 180 178 T 20 178 Z" fill="${C.water}" opacity="0.8"/>
+      <rect x="148" y="114" width="64" height="22" rx="3" fill="${C.road}"/>
+      ${txt(180, 129, '車道／軌道', 10, '#fff')}
+      ${!r ? `
+        ${shaArrow(u, 70, 158, 145, 158)}
+        ${shaArrow(u, 180, 136, 180, 102)}
+        ${txt(180, 202, '湍水貼屋腳或車道震動直穿樓底', 11, C.sha)}
+      ` : `
+        <rect x="118" y="102" width="124" height="8" rx="2" fill="${C.ok}"/>
+        ${txt(180, 202, '減震隔音墊＋主臥避開車道正上方', 11, C.ok)}
+      `}
+    `, r ? '✅ 鋪減震墊＋主臥避車道上方' : '❌ 割腳水・車道穿屋底', r),
+
+    // 2. 室外形煞
+    'outdoor-sky-chop': (u, r) => wrap(u, C.bgOutdoor, `
+      <rect x="44" y="34" width="122" height="72" fill="#90a5ac" stroke="${C.wall}" stroke-width="2"/>
+      ${txt(105, 74, '高樓 A', 12, '#fff')}
+      <rect x="194" y="34" width="122" height="72" fill="#90a5ac" stroke="${C.wall}" stroke-width="2"/>
+      ${txt(255, 74, '高樓 B', 12, '#fff')}
+      ${houseTop(120, 146, 120, 56, '自家陽台／主窗')}
+      ${!r ? `
+        <rect x="168" y="34" width="24" height="110" fill="${C.shaSoft}"/>
+        ${shaArrow(u, 180, 40, 180, 140)}
+        ${txt(264, 130, '狹縫強風如刀劈', 10.5, C.sha)}
+      ` : `
+        <rect x="136" y="138" width="88" height="8" rx="3" fill="${C.ok}"/>
+        ${plant(152, 138, 8)}${plant(180, 138, 9)}${plant(208, 138, 8)}
+        ${txt(272, 130, '氣密窗＋茂密盆栽擋縫', 10, C.ok)}
+      `}
+    `, r ? '✅ 氣密窗＋高大盆栽遮縫' : '❌ 兩樓窄縫直劈（天斬煞）', r),
+
+    'outdoor-wall-blade': (u, r) => wrap(u, C.bgOutdoor, `
+      <rect x="42" y="34" width="136" height="64" fill="#90a5ac" stroke="${C.wall}" stroke-width="2"/>
+      ${txt(110, 70, '鄰棟大樓', 12, '#fff')}
+      <line x1="178" y1="34" x2="178" y2="98" stroke="${C.sha}" stroke-width="4"/>
+      ${houseTop(134, 140, 140, 60, '自家（被牆緣切中）')}
+      ${!r ? `
+        ${shaArrow(u, 178, 98, 178, 138)}
+        ${txt(252, 118, '牆面垂直切向住家', 10.5, C.sha)}
+      ` : `
+        ${plant(164, 134, 9)}${plant(182, 134, 10)}${plant(200, 134, 9)}
+        ${txt(262, 118, '柔紗簾＋圓葉植栽化銳', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 圓葉植栽＋柔紗簾緩衝' : '❌ 鄰牆垂直切入（壁刀煞）', r),
+
+    'outdoor-centipede': (u, r) => wrap(u, C.bgOutdoor, `
+      ${houseTop(28, 56, 110, 126, '自家窗戶')}
+      <rect x="135" y="84" width="6" height="64" fill="#5da7c7"/>
+      <line x1="250" y1="36" x2="250" y2="194" stroke="#4d5c61" stroke-width="6"/>
+      <line x1="214" y1="62" x2="286" y2="62" stroke="#4d5c61" stroke-width="3.5"/>
+      <line x1="214" y1="88" x2="286" y2="88" stroke="#4d5c61" stroke-width="3.5"/>
+      <line x1="214" y1="114" x2="286" y2="114" stroke="#4d5c61" stroke-width="3.5"/>
+      <line x1="214" y1="140" x2="286" y2="140" stroke="#4d5c61" stroke-width="3.5"/>
+      <line x1="214" y1="166" x2="286" y2="166" stroke="#4d5c61" stroke-width="3.5"/>
+      ${txt(296, 198, '電線桿／排管陣', 10.5, C.muted)}
+      ${!r ? `
+        ${shaArrow(u, 210, 114, 146, 114)}
+        ${txt(180, 48, '百足雜亂管線直對窗', 11, C.sha)}
+      ` : `
+        <rect x="148" y="76" width="12" height="78" rx="3" fill="${C.ok}"/>
+        ${plant(168, 114, 10)}
+        ${txt(198, 48, '木百葉格柵＋綠植遮景隔熱', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 木百葉格柵＋窗台綠植' : '❌ 密集管線對窗（蜈蚣煞）', r),
+
+    'outdoor-peeping': (u, r) => wrap(u, C.bgOutdoor, `
+      <line x1="20" y1="184" x2="340" y2="184" stroke="${C.wallSoft}" stroke-width="2"/>
+      <rect x="34" y="80" width="84" height="104" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(76, 134, '自家', 12, C.houseRoof)}
+      <rect x="236" y="64" width="44" height="44" rx="4" fill="#d98972" stroke="${C.sha}" stroke-width="2"/>
+      ${txt(258, 82, '探頭', 10.5, '#fff')}
+      <rect x="184" y="96" width="124" height="88" fill="#9fb4ba" stroke="${C.wall}" stroke-width="2"/>
+      ${txt(246, 144, '前方建物', 11.5, '#fff')}
+      ${!r ? `
+        ${shaArrow(u, 234, 80, 124, 108)}
+        ${txt(176, 62, '屋後冒出矮頭如窺探', 10.5, C.sha)}
+      ` : `
+        <rect x="120" y="90" width="8" height="44" rx="2" fill="${C.ok}"/>
+        ${plant(134, 120, 9)}
+        ${txt(184, 62, '單向透視捲簾＋強化門窗防盜', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 透視捲簾＋防盜與窗台綠植' : '❌ 屋後冒頭窺探（探頭煞）', r),
+
+    'outdoor-sharp-corner': (u, r) => wrap(u, C.bgOutdoor, `
+      <polygon points="34,46 154,114 34,174" fill="#a2b5bc" stroke="${C.wall}" stroke-width="2"/>
+      ${txt(74, 114, '鄰屋尖角', 11, '#fff')}
+      <rect x="224" y="62" width="102" height="108" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(275, 116, '自家門窗', 11.5, C.houseRoof)}
+      <rect x="221" y="96" width="6" height="36" fill="#5da7c7"/>
+      ${!r ? `
+        ${shaArrow(u, 156, 114, 214, 114)}
+        ${txt(186, 52, '銳角直射或對大型水塔', 11, C.sha)}
+      ` : `
+        ${plant(204, 102, 10)}${plant(204, 126, 10)}
+        ${txt(196, 52, '圓葉盆栽＋百葉簾化尖為圓', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 圓葉綠植＋木百葉柔化' : '❌ 屋角尖射・對水塔藥壺', r),
+
+    'outdoor-glare': (u, r) => wrap(u, C.bgOutdoor, `
+      <circle cx="64" cy="48" r="18" fill="#f5b841"/>
+      <rect x="28" y="96" width="88" height="90" fill="#bce0f2" stroke="#367a99" stroke-width="2.5"/>
+      <line x1="28" y1="126" x2="116" y2="126" stroke="#367a99" stroke-width="1.2"/>
+      <line x1="28" y1="156" x2="116" y2="156" stroke="#367a99" stroke-width="1.2"/>
+      ${txt(72, 146, '玻璃帷幕／看板', 10, '#1f4f66')}
+      <rect x="222" y="76" width="108" height="110" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      ${txt(276, 134, '自家臥室', 11.5, C.houseRoof)}
+      <line x1="64" y1="68" x2="96" y2="116" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="5,3"/>
+      ${!r ? `
+        ${shaArrow(u, 118, 126, 218, 126)}
+        ${txt(172, 92, '強光／霓虹直射入室', 10.5, C.sha)}
+      ` : `
+        <rect x="218" y="94" width="10" height="68" rx="3" fill="${C.ok}"/>
+        ${plant(204, 134, 9)}
+        ${txt(176, 92, '防眩貼膜＋95%全遮光簾', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 防眩隔熱膜＋全遮光窗簾' : '❌ 玻璃反光・霓虹光煞', r),
+
+    'outdoor-viaduct': (u, r) => wrap(u, C.bgOutdoor, `
+      <rect x="208" y="42" width="118" height="156" fill="${C.houseFill}" stroke="${C.houseRoof}" stroke-width="2.5"/>
+      <line x1="208" y1="94" x2="326" y2="94" stroke="#d5e2e6" stroke-width="1.5"/>
+      <line x1="208" y1="146" x2="326" y2="146" stroke="#d5e2e6" stroke-width="1.5"/>
+      ${txt(267, 74, '高樓層', 10.5, C.muted)}
+      ${txt(267, 124, '平齊受煞樓層', 10.5, C.houseRoof)}
+      <rect x="22" y="106" width="166" height="24" rx="3" fill="${C.road}"/>
+      <rect x="52" y="130" width="16" height="68" fill="#88989e"/>
+      <rect x="136" y="130" width="16" height="68" fill="#88989e"/>
+      ${txt(104, 122, '高架橋／捷運軌道', 10.5, '#fff')}
+      ${!r ? `
+        ${shaArrow(u, 188, 118, 206, 118)}
+        ${txt(106, 86, '噪音・廢氣・震動攔腰切', 10.5, C.sha)}
+      ` : `
+        <rect x="202" y="98" width="9" height="44" rx="2" fill="${C.ok}"/>
+        ${txt(106, 86, '雙層隔音氣密窗＋全熱清淨機', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 雙層氣密隔音＋空氣清淨' : '❌ 高架攔腰橫切（穿心煞）', r),
+
+    'outdoor-pole-tree': (u, r) => wrap(u, C.bgOutdoor, `
+      ${houseTop(92, 42, 176, 94, '自家門面')}
+      <rect x="160" y="132" width="40" height="7" fill="${C.woodDark}"/>
+      ${txt(180, 124, '大門正中', 10, C.woodDark)}
+      ${!r ? `
+        <circle cx="180" cy="176" r="14" fill="#5e6b70" stroke="${C.sha}" stroke-width="2.5"/>
+        ${txt(180, 180, '桿', 11, '#fff')}
+        ${shaArrow(u, 180, 160, 180, 142)}
+        ${txt(266, 176, '電桿／粗樹正對門心', 10.5, C.sha)}
+      ` : `
+        ${plant(110, 172, 13)}${plant(250, 172, 13)}
+        <rect x="162" y="106" width="36" height="10" rx="3" fill="${C.ok}"/>
+        ${txt(180, 198, '樹木移栽兩側・門內格柵柔化', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 樹木移兩側・玄關格柵轉氣' : '❌ 電桿大樹正對門心', r),
+
+    // 3. 室內格局
+    'indoor-through-hall': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      ${doorMark(152, 200, 56, '大門')}
+      <rect x="144" y="31" width="72" height="6" fill="#4fa3c7"/>
+      ${txt(180, 27, '後門／大落地窗', 10.5, '#2b7a9e')}
+      <rect x="64" y="88" width="52" height="68" rx="6" fill="#e5dfd3" stroke="${C.wallSoft}"/>
+      ${txt(90, 126, '沙發', 10.5, C.muted)}
+      ${!r ? `
+        ${shaArrow(u, 180, 194, 180, 42)}
+        ${txt(248, 120, '一箭穿心・財氣直洩', 11, C.sha)}
+      ` : `
+        ${screen(146, 152, 68, 10, '玄關屏風／霧玻璃')}
+        <path d="M 180 194 L 180 172 Q 180 166 232 166 L 232 110 Q 232 94 180 94" fill="none" stroke="${C.ok}" stroke-width="2.6" marker-end="url(#ao-${u})"/>
+        ${txt(258, 134, '氣流曲折聚客廳', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 設玄關屏風讓氣流轉折聚財' : '❌ 大門直通後窗（穿堂煞）', r),
+
+    'indoor-three-sights': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      ${doorMark(156, 200, 48, '大門')}
+      ${stoveIcon(64, 52, 54, 34)}
+      ${txt(91, 100, '開門見灶', 10, C.fire)}
+      ${toiletIcon(180, 68)}
+      ${txt(180, 100, '開門見廁', 10, C.wallSoft)}
+      <rect x="242" y="52" width="54" height="10" rx="2" fill="#9ed5eb" stroke="#2c7ca0" stroke-width="1.8"/>
+      ${txt(269, 80, '開門見鏡', 10, '#2c7ca0')}
+      ${!r ? `
+        ${shaArrow(u, 174, 192, 98, 105)}
+        ${shaArrow(u, 180, 192, 180, 105)}
+        ${shaArrow(u, 186, 192, 264, 86)}
+        ${txt(180, 176, '進門直視灶・廁・鏡皆犯忌', 10.5, C.sha)}
+      ` : `
+        ${screen(134, 136, 92, 10, '玄關屏風／拉門遮擋')}
+        <rect x="304" y="138" width="6" height="38" fill="${C.ok}"/>
+        ${txt(268, 160, '鏡移側牆', 10, C.ok)}
+        ${txt(180, 178, '屏風隔灶廁・鏡放側牆最安心', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 屏風拉門遮蔽・鏡移側牆' : '❌ 開門直見灶・廁・鏡', r),
+
+    'indoor-beam-overhead': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="50" y="38" width="260" height="28" fill="url(#beam-${u})" stroke="#8c6c3e" stroke-width="2"/>
+      ${txt(180, 56, '結構大橫樑', 11, '#5e431c')}
+      ${!r ? `
+        <rect x="116" y="42" width="128" height="44" rx="6" fill="#dfe8eb" stroke="${C.wallSoft}" stroke-width="2" opacity="0.9"/>
+        ${txt(180, 74, '沙發／書桌正壓樑下', 10.5, C.sha)}
+        ${shaArrow(u, 145, 58, 145, 96)}
+        ${shaArrow(u, 215, 58, 215, 96)}
+        ${txt(180, 154, '久坐壓迫感重・肩頸易緊繃', 11, C.sha)}
+      ` : `
+        <rect x="116" y="42" width="128" height="24" rx="3" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.8"/>
+        ${txt(180, 58, '樑下改做矮櫃', 10, C.ok)}
+        <rect x="116" y="76" width="128" height="44" rx="6" fill="#dfe8eb" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(180, 102, '沙發前移完全避樑', 10.5, C.ok)}
+        ${txt(180, 154, '加背櫃前移或以圓弧天花板修飾', 11, C.ok)}
+      `}
+    `, r ? '✅ 設背櫃讓沙發前移避樑' : '❌ 沙發／書桌正對橫樑壓頂', r),
+
+    'indoor-door-clash': (u, r) => wrap(u, C.bgIndoor, `
+      <rect x="26" y="44" width="114" height="136" fill="${C.houseFill}" stroke="${C.wall}" stroke-width="3"/>
+      ${txt(83, 114, '房間 A／電梯', 11, C.ink)}
+      <rect x="137" y="92" width="6" height="40" fill="${C.woodDark}"/>
+      <rect x="220" y="44" width="114" height="136" fill="${C.houseFill}" stroke="${C.wall}" stroke-width="3"/>
+      ${txt(277, 114, '房間 B／大門', 11, C.ink)}
+      <rect x="217" y="92" width="6" height="40" fill="${C.woodDark}"/>
+      ${!r ? `
+        ${shaArrow(u, 148, 106, 212, 106)}
+        ${shaArrow(u, 212, 120, 148, 120)}
+        ${txt(180, 200, '兩門正對（鬥口煞）／門對電梯（開口煞）', 10.5, C.sha)}
+      ` : `
+        <rect x="229" y="84" width="8" height="56" rx="2" fill="${C.ok}"/>
+        ${txt(264, 78, '門簾／玄關屏風', 10, C.ok)}
+        ${txt(180, 200, '加設玄關屏風或過膝長門簾並常關門', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 玄關屏風或長門簾常關' : '❌ 兩門正對・大門對電梯', r),
+
+    'indoor-center-toilet': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <line x1="135" y1="34" x2="135" y2="200" stroke="#c8d6d9" stroke-dasharray="4,4"/>
+      <line x1="225" y1="34" x2="225" y2="200" stroke="#c8d6d9" stroke-dasharray="4,4"/>
+      <line x1="46" y1="89" x2="314" y2="89" stroke="#c8d6d9" stroke-dasharray="4,4"/>
+      <line x1="46" y1="145" x2="314" y2="145" stroke="#c8d6d9" stroke-dasharray="4,4"/>
+      <rect x="137" y="91" width="86" height="52" fill="${r ? C.okSoft : C.shaSoft}" stroke="${r ? C.ok : C.sha}" stroke-width="2"/>
+      ${toiletIcon(180, 117)}
+      ${!r ? `
+        ${shaArrow(u, 136, 117, 94, 117)}
+        ${shaArrow(u, 224, 117, 266, 117)}
+        ${shaArrow(u, 180, 90, 180, 56)}
+        ${shaArrow(u, 180, 144, 180, 180)}
+        ${txt(90, 64, '污濕氣擴散全室', 10, C.sha)}
+      ` : `
+        <circle cx="206" cy="103" r="8" fill="${C.ok}"/>
+        ${txt(206, 107, '風', 9, '#fff')}
+        ${plant(152, 105, 7)}
+        ${txt(90, 64, '暖風乾燥＋乾濕分離', 10, C.ok)}
+      `}
+    `, r ? '✅ 強排乾燥＋綠植常關門' : '❌ 廁所位居房屋正中宮', r),
+
+    'indoor-missing-corner': (u, r) => wrap(u, C.bgIndoor, `
+      <polygon points="56,42 214,42 214,116 304,116 304,192 56,192" fill="${C.houseFill}" stroke="${C.wall}" stroke-width="3.5"/>
+      <rect x="214" y="42" width="90" height="74" fill="${r ? C.okSoft : C.shaSoft}" stroke="${r ? C.ok : C.sha}" stroke-width="2" stroke-dasharray="6,4"/>
+      ${txt(144, 146, '屋宅主體', 12, C.ink)}
+      ${!r ? `
+        ${txt(259, 82, '嚴重缺角', 11.5, C.sha)}
+        ${txt(180, 210, '缺角逾 1/3 或呈手槍／菜刀異形', 10.5, C.sha)}
+      ` : `
+        <rect x="190" y="116" width="24" height="72" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.8"/>
+        ${txt(259, 82, '五行擺件補氣', 10.5, C.ok)}
+        ${txt(180, 210, '室內櫃體拉齊方正＋缺角方位補氣', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 櫃體拉齊方正＋方位補氣' : '❌ 嚴重缺角・異形不方正', r),
+
+    'indoor-stair-clash': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      ${doorMark(154, 200, 52, '大門')}
+      <rect x="148" y="48" width="64" height="86" fill="#ebe3d5" stroke="${C.wallSoft}" stroke-width="2"/>
+      <line x1="148" y1="65" x2="212" y2="65" stroke="${C.wallSoft}"/>
+      <line x1="148" y1="82" x2="212" y2="82" stroke="${C.wallSoft}"/>
+      <line x1="148" y1="99" x2="212" y2="99" stroke="${C.wallSoft}"/>
+      <line x1="148" y1="116" x2="212" y2="116" stroke="${C.wallSoft}"/>
+      ${txt(180, 44, '向下直通樓梯', 10.5, C.wallSoft)}
+      ${!r ? `
+        ${shaArrow(u, 180, 62, 180, 192)}
+        ${txt(264, 130, '捲簾水直瀉出門', 10.5, C.sha)}
+      ` : `
+        ${screen(140, 152, 80, 10, '玄關屏風＋盆栽攔氣')}
+        ${plant(228, 157, 9)}
+        ${txt(272, 130, '轉折緩衝安全聚財', 10, C.ok)}
+      `}
+    `, r ? '✅ 樓梯口設屏風與盆栽緩衝' : '❌ 向下樓梯直沖大門', r),
+
+    'indoor-light-inverted': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <line x1="184" y1="34" x2="184" y2="200" stroke="${C.wall}" stroke-width="3"/>
+      ${!r ? `
+        <rect x="48" y="36" width="134" height="162" fill="#8b9699" opacity="0.65"/>
+        ${txt(115, 118, '陰暗無窗客廳', 11.5, '#fff')}
+        <rect x="186" y="36" width="126" height="162" fill="#fff0b8"/>
+        <circle cx="290" cy="64" r="14" fill="#f5a623"/>
+        ${txt(249, 122, '過曝刺眼臥室', 11.5, C.sha)}
+      ` : `
+        <rect x="48" y="36" width="134" height="162" fill="#fff9e3"/>
+        <circle cx="115" cy="74" r="14" fill="#f6c453"/>
+        ${txt(115, 120, '借光補亮明廳', 11.5, C.ok)}
+        <rect x="186" y="36" width="126" height="162" fill="#e6edf0"/>
+        <rect x="306" y="54" width="6" height="116" fill="${C.ok}"/>
+        ${txt(249, 120, '遮光柔靜暗房', 11.5, C.ok)}
+      `}
+    `, r ? '✅ 明廳補光借景＋暗房遮光' : '❌ 暗廳明房陰陽顛倒', r),
+
+    // 4. 臥室睡床
+    'bed-beam-overhead': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="50" y="38" width="260" height="32" fill="url(#beam-${u})" stroke="#8c6c3e" stroke-width="2"/>
+      ${txt(268, 58, '結構橫樑', 10.5, '#5e431c')}
+      ${!r ? `
+        ${bedIcon(130, 44, 100, 124)}
+        ${shaArrow(u, 155, 52, 155, 86)}
+        ${shaArrow(u, 205, 52, 205, 86)}
+        ${txt(180, 188, '橫樑正壓床頭・易頭痛淺眠', 10.5, C.sha)}
+      ` : `
+        <rect x="122" y="38" width="116" height="32" rx="3" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(180, 58, '齊樑床頭收納櫃', 10.5, C.ok)}
+        ${bedIcon(130, 72, 100, 114)}
+        ${txt(274, 134, '枕頭前移避樑', 10, C.ok)}
+      `}
+    `, r ? '✅ 加齊樑床頭櫃讓床前移' : '❌ 橫樑正壓床頭／床身', r),
+
+    'bed-no-backing': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="126" y="31" width="108" height="7" fill="#5db4d9"/>
+      ${txt(180, 26, '對外窗戶（或廁所水管牆）', 10.5, '#2b7a9e')}
+      ${!r ? `
+        ${bedIcon(130, 44, 100, 122)}
+        ${shaArrow(u, 155, 24, 155, 58)}
+        ${shaArrow(u, 205, 24, 205, 58)}
+        ${txt(180, 188, '床頭背窗漏風／靠廁牆潮濕噪音', 10.5, C.sha)}
+      ` : `
+        ${bedIcon(52, 74, 122, 92, true)}
+        ${okArrow(u, 202, 120, 178, 120)}
+        ${txt(244, 124, '轉向穩靠實牆', 11, C.ok)}
+        ${txt(244, 144, '或加厚床頭箱封風', 10, C.muted)}
+      `}
+    `, r ? '✅ 轉向穩靠實心乾燥牆面' : '❌ 床頭背窗懸空或靠廁牆', r),
+
+    'bed-mirror': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      ${bedIcon(58, 72, 118, 90, true)}
+      ${!r ? `
+        <rect x="296" y="76" width="10" height="82" rx="2" fill="#9ed5eb" stroke="#267396" stroke-width="2"/>
+        ${txt(274, 70, '全身鏡／電視', 10, '#267396')}
+        ${shaArrow(u, 292, 117, 184, 117)}
+        ${txt(236, 146, '半夜反影易驚魂', 10.5, C.sha)}
+      ` : `
+        <rect x="196" y="38" width="76" height="8" rx="2" fill="${C.ok}"/>
+        ${txt(234, 60, '鏡移側牆／衣櫃內藏', 10.5, C.ok)}
+        ${txt(244, 126, '床尾淨空安穩好眠', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 鏡移側牆或收進衣櫃門內' : '❌ 鏡子／大螢幕正面照床', r),
+
+    'bed-door-clash': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      ${doorMark(222, 200, 46, '房門／廁門')}
+      ${!r ? `
+        ${bedIcon(194, 46, 102, 114)}
+        ${shaArrow(u, 245, 194, 245, 162)}
+        ${txt(116, 118, '門洞氣流濕氣直衝床', 10.5, C.sha)}
+      ` : `
+        ${bedIcon(60, 50, 102, 114)}
+        ${screen(184, 142, 76, 8, '屏風／長門簾')}
+        ${txt(112, 184, '移床避開門軸線', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 移床避開門軸＋加屏風門簾' : '❌ 房門／主臥廁門直沖床', r),
+
+    'bed-chandelier-ac': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <line x1="46" y1="168" x2="314" y2="168" stroke="${C.wallSoft}" stroke-width="1.5"/>
+      <rect x="92" y="138" width="176" height="30" rx="5" fill="${C.bed}" stroke="${C.wallSoft}" stroke-width="2"/>
+      <rect x="92" y="114" width="14" height="54" rx="2" fill="${C.woodDark}"/>
+      <rect x="110" y="128" width="28" height="10" rx="4" fill="#fff" stroke="#a7c0c8"/>
+      ${txt(196, 158, '睡床（側面剖視）', 10.5, C.ink)}
+      ${!r ? `
+        <line x1="184" y1="34" x2="184" y2="62" stroke="${C.sha}" stroke-width="2.5"/>
+        <polygon points="158,62 210,62 198,82 170,82" fill="#f7c873" stroke="${C.sha}" stroke-width="2"/>
+        ${txt(244, 72, '大吊燈／吊扇', 10, C.sha)}
+        <rect x="52" y="48" width="46" height="20" rx="3" fill="#dcebf0" stroke="${C.sha}" stroke-width="1.8"/>
+        ${txt(75, 62, '冷氣', 10, C.sha)}
+        ${shaArrow(u, 82, 72, 118, 122)}
+        ${shaArrow(u, 184, 86, 184, 132)}
+      ` : `
+        <rect x="158" y="36" width="52" height="8" rx="4" fill="${C.ok}"/>
+        ${txt(184, 58, '輕薄平吸頂燈', 10, C.ok)}
+        <rect x="262" y="54" width="46" height="18" rx="3" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.8"/>
+        ${txt(285, 67, '側牆冷氣', 9.5, C.ok)}
+        ${okArrow(u, 260, 62, 224, 56)}
+      `}
+    `, r ? '✅ 改平薄吸頂燈・冷氣移側牆' : '❌ 吊燈壓床・冷氣直吹床頭', r),
+
+    'bed-behind-stove-altar': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <line x1="168" y1="34" x2="168" y2="200" stroke="${C.wall}" stroke-width="4"/>
+      ${stoveIcon(100, 96, 62, 42)}
+      ${txt(106, 78, '廚房爐灶／神明桌', 10.5, C.fire)}
+      ${!r ? `
+        ${bedIcon(174, 74, 118, 86, true)}
+        ${shaArrow(u, 152, 116, 186, 116)}
+        ${txt(236, 180, '火氣油煙與噪音穿透共用牆', 10, C.sha)}
+      ` : `
+        ${bedIcon(194, 42, 98, 114)}
+        ${txt(242, 178, '床頭轉向避開灶背共用牆', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 床頭轉向避開共用火牆' : '❌ 床頭緊貼廚房爐灶／神桌背牆', r),
+
+    // 5. 廚衛水火
+    'kitchen-water-fire': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="64" y="48" width="232" height="50" rx="4" fill="#f3eee6" stroke="${C.wallSoft}" stroke-width="1.8"/>
+      ${!r ? `
+        ${stoveIcon(124, 56, 54, 34)}
+        ${sinkIcon(184, 56, 52, 34)}
+        ${shaArrow(u, 168, 108, 198, 108)}
+        ${shaArrow(u, 198, 120, 168, 120)}
+        ${txt(180, 148, '爐灶緊貼水槽／冰箱（水火交戰）', 11, C.sha)}
+        ${txt(180, 170, '易濺水熄火燙傷・冰箱散熱不良', 10, C.muted)}
+      ` : `
+        ${stoveIcon(74, 56, 54, 34)}
+        <rect x="140" y="56" width="80" height="34" rx="4" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.8"/>
+        ${txt(180, 77, '45cm+備料台', 10, C.ok)}
+        ${sinkIcon(232, 56, 52, 34)}
+        ${plant(180, 122, 10)}
+        ${txt(180, 156, '保留緩衝距離＋原木砧板／綠植以木通關', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 隔開 45cm+ 並以木通關' : '❌ 爐灶緊貼水槽／冰箱', r),
+
+    'kitchen-stove-no-back': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="132" y="31" width="96" height="7" fill="#5db4d9"/>
+      ${txt(180, 26, '爐灶正後方開窗', 10.5, '#2b7a9e')}
+      ${!r ? `
+        <rect x="116" y="42" width="128" height="46" fill="#f3eee6" stroke="${C.wallSoft}"/>
+        ${stoveIcon(150, 48, 60, 34)}
+        ${shaArrow(u, 164, 26, 164, 62)}
+        ${shaArrow(u, 196, 26, 196, 62)}
+        ${txt(180, 134, '外風直吹火苗・財庫無靠且油煙難清', 10.5, C.sha)}
+      ` : `
+        <rect x="52" y="72" width="48" height="92" fill="#f3eee6" stroke="${C.ok}" stroke-width="2"/>
+        ${stoveIcon(56, 98, 40, 38)}
+        ${okArrow(u, 146, 116, 106, 116)}
+        ${txt(214, 116, '明火爐移靠實心牆', 11, C.ok)}
+        ${txt(214, 138, '或窗下加裝強化玻璃擋風板', 10, C.muted)}
+      `}
+    `, r ? '✅ 爐灶靠實牆或加玻璃擋風板' : '❌ 爐灶背窗無靠・風吹財散', r),
+
+    'kitchen-toilet-clash': (u, r) => wrap(u, C.bgIndoor, `
+      <rect x="28" y="44" width="114" height="136" fill="${C.houseFill}" stroke="${C.wall}" stroke-width="3"/>
+      ${stoveIcon(54, 92, 54, 34)}
+      ${txt(84, 74, '廚房（財庫）', 10.5, C.fire)}
+      <rect x="139" y="92" width="6" height="38" fill="${C.woodDark}"/>
+      <rect x="218" y="44" width="114" height="136" fill="${C.houseFill}" stroke="${C.wall}" stroke-width="3"/>
+      ${toiletIcon(278, 112)}
+      ${txt(275, 74, '廁所（排污）', 10.5, C.wallSoft)}
+      <rect x="215" y="92" width="6" height="38" fill="${C.woodDark}"/>
+      ${!r ? `
+        ${shaArrow(u, 212, 111, 148, 111)}
+        ${txt(180, 200, '廚廁門正對・穢氣直入飲食區', 10.5, C.sha)}
+      ` : `
+        <rect x="149" y="88" width="7" height="46" rx="2" fill="${C.ok}"/>
+        <rect x="204" y="88" width="7" height="46" rx="2" fill="${C.ok}"/>
+        ${txt(180, 200, '廚房加玻璃拉門＋廁門掛長簾常關', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 廚房玻璃拉門＋廁門長簾' : '❌ 廚房與廁所門正面相對', r),
+
+    'kitchen-toilet-door-face': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox(86, 36, 188, 162)}
+      ${doorMark(156, 198, 48, '廁所門')}
+      ${!r ? `
+        ${toiletIcon(180, 82)}
+        ${shaArrow(u, 180, 102, 180, 190)}
+        ${txt(180, 56, '開門直視馬桶', 10.5, C.sha)}
+      ` : `
+        ${sinkIcon(156, 56, 48, 30)}
+        ${txt(180, 50, '洗手台優先入眼', 10, C.ok)}
+        ${toiletIcon(118, 128)}
+        <rect x="142" y="102" width="7" height="52" rx="2" fill="${C.ok}"/>
+        ${txt(222, 134, '馬桶側藏＋隨手蓋蓋', 10, C.ok)}
+      `}
+    `, r ? '✅ 馬桶側藏・進門先見洗手台' : '❌ 推門直視馬桶・隱私外洩', r),
+
+    'kitchen-northwest-fire': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <line x1="180" y1="34" x2="180" y2="200" stroke="#cddae0" stroke-dasharray="4,4"/>
+      <line x1="46" y1="117" x2="314" y2="117" stroke="#cddae0" stroke-dasharray="4,4"/>
+      <rect x="50" y="38" width="128" height="77" fill="${r ? C.okSoft : C.shaSoft}"/>
+      ${txt(84, 54, '西北・乾宮（金）', 10, r ? C.ok : C.sha)}
+      ${stoveIcon(86, 68, 56, 34)}
+      ${txt(248, 78, '東北', 10.5, C.muted)}
+      ${txt(114, 162, '西南', 10.5, C.muted)}
+      ${txt(248, 162, '東南', 10.5, C.muted)}
+      ${!r ? `
+        ${txt(248, 126, '火剋金：火燒天門', 11, C.sha)}
+      ` : `
+        <circle cx="158" cy="86" r="12" fill="#e8c67a" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(158, 90, '土', 10, '#5e431c')}
+        ${txt(248, 126, 'IH爐＋逆止閥＋陶瓷以土通關', 10, C.ok)}
+      `}
+    `, r ? '✅ IH爐＋逆止閥＋土色陶瓷' : '❌ 廚房位於西北（火燒天門）', r),
+
+    'kitchen-balcony-clutter': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox(46, 34, 268, 166)}
+      <line x1="46" y1="92" x2="314" y2="92" stroke="${C.wallSoft}" stroke-width="2.5" stroke-dasharray="6,3"/>
+      ${txt(180, 148, '客廳起居區', 12, C.ink)}
+      ${!r ? `
+        <rect x="60" y="44" width="38" height="36" fill="#c79e72" stroke="#7d5932"/>
+        <rect x="104" y="48" width="46" height="32" fill="#b38d66" stroke="#7d5932"/>
+        <rect x="158" y="44" width="42" height="36" fill="#c79e72" stroke="#7d5932"/>
+        <rect x="208" y="48" width="44" height="32" fill="#b38d66" stroke="#7d5932"/>
+        <rect x="260" y="44" width="40" height="36" fill="#c79e72" stroke="#7d5932"/>
+        ${txt(180, 68, '前陽台堆滿紙箱雜物', 11, '#fff')}
+        ${shaArrow(u, 180, 24, 180, 44)}
+      ` : `
+        <rect x="52" y="40" width="256" height="46" fill="${C.okSoft}"/>
+        ${plant(84, 63, 12)}${plant(276, 63, 12)}
+        ${okArrow(u, 180, 24, 180, 108)}
+        ${txt(180, 68, '清淨開闊陽台明堂・採光流通', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 清空雜物保留潔淨陽台明堂' : '❌ 陽台堆滿雜物阻塞財氣逃生', r),
+
+    // 6. 軟裝與細節
+    'detail-loft-understair': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <polygon points="50,196 50,54 242,196" fill="#e6ddd0" stroke="${C.wall}" stroke-width="2.5"/>
+      <path d="M50,64 H82 V88 H114 V112 H146 V136 H178 V160 H210 V196" fill="none" stroke="${C.wallSoft}" stroke-width="2"/>
+      ${txt(138, 80, '樓梯斜坡', 11, C.wallSoft)}
+      ${!r ? `
+        <rect x="64" y="156" width="112" height="36" rx="4" fill="${C.bed}" stroke="${C.sha}" stroke-width="2"/>
+        ${txt(120, 178, '梯下設床／書桌', 10.5, C.sha)}
+        ${shaArrow(u, 120, 114, 120, 152)}
+      ` : `
+        <rect x="58" y="140" width="116" height="52" rx="3" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(116, 170, '密閉儲藏收納櫃', 10.5, C.ok)}
+        ${txt(258, 126, '床與桌移平頂區', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 梯下改作密閉儲藏收納櫃' : '❌ 樓梯斜坡正下方設床／灶', r),
+
+    'detail-desk-back-door': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      ${doorMark(156, 200, 48, '房門')}
+      ${!r ? `
+        <rect x="128" y="64" width="104" height="34" rx="4" fill="#e8dcc8" stroke="${C.wallSoft}" stroke-width="2"/>
+        ${txt(180, 85, '書桌', 11, C.ink)}
+        <circle cx="180" cy="118" r="14" fill="#d9e7ec" stroke="${C.sha}" stroke-width="2"/>
+        ${txt(180, 122, '背', 10.5, C.sha)}
+        ${shaArrow(u, 180, 192, 180, 136)}
+        ${txt(180, 168, '背門無靠・易分心犯小人', 10.5, C.sha)}
+      ` : `
+        <circle cx="180" cy="64" r="14" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(180, 68, '坐', 10.5, C.ok)}
+        <rect x="128" y="84" width="104" height="34" rx="4" fill="#e8dcc8" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(180, 105, '書桌（面門）', 10.5, C.ok)}
+        ${okArrow(u, 180, 122, 180, 162)}
+        ${txt(180, 178, '背靠實牆・一眼掌握房門動靜', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 轉向背靠實牆・面望房門' : '❌ 書桌背門而坐・背後無靠', r),
+
+    'detail-mirror-clash': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="52" y="72" width="10" height="88" rx="2" fill="#9ed5eb" stroke="#267396" stroke-width="2"/>
+      ${txt(84, 120, '鏡 A', 10.5, '#267396')}
+      ${!r ? `
+        <rect x="298" y="72" width="10" height="88" rx="2" fill="#9ed5eb" stroke="#267396" stroke-width="2"/>
+        ${txt(276, 120, '鏡 B', 10.5, '#267396')}
+        ${shaArrow(u, 70, 104, 290, 104)}
+        ${shaArrow(u, 290, 128, 70, 128)}
+        ${txt(180, 178, '兩鏡互照無限反射・氣場紊亂', 10.5, C.sha)}
+      ` : `
+        <rect x="292" y="74" width="16" height="84" rx="3" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(254, 120, '改掛柔和畫作', 10.5, C.ok)}
+        ${txt(180, 178, '單面留鏡・避免互照與對鄰掛煞器', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 撤除對照鏡・改用溫和軟裝' : '❌ 室內兩鏡正對無限反射', r),
+
+    'detail-thorny-plants': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="64" y="138" width="96" height="44" rx="6" fill="#e5dfd3" stroke="${C.wallSoft}"/>
+      ${txt(112, 164, '客廳沙發', 10.5, C.muted)}
+      ${!r ? `
+        <g transform="translate(232,126)">
+          <rect x="-18" y="18" width="36" height="24" rx="3" fill="#c78356"/>
+          <path d="M-8,18 V-26 Q0,-36 8,-26 V18 Z" fill="#4e8c56" stroke="${C.sha}" stroke-width="2"/>
+          <line x1="-14" y1="-16" x2="-8" y2="-16" stroke="${C.sha}" stroke-width="2"/>
+          <line x1="8" y1="-20" x2="15" y2="-20" stroke="${C.sha}" stroke-width="2"/>
+          <line x1="-15" y1="-2" x2="-8" y2="-2" stroke="${C.sha}" stroke-width="2"/>
+          <line x1="8" y1="2" x2="15" y2="2" stroke="${C.sha}" stroke-width="2"/>
+        </g>
+        ${txt(232, 76, '客廳財位放尖刺仙人掌／枯枝', 10.5, C.sha)}
+      ` : `
+        <g transform="translate(232,126)">
+          <rect x="-18" y="18" width="36" height="24" rx="4" fill="#d9b682" stroke="${C.ok}"/>
+          ${plant(0, -4, 18)}
+          ${plant(-14, 6, 12)}
+          ${plant(14, 6, 12)}
+        </g>
+        ${txt(232, 76, '改放圓葉常綠植物招財和氣', 10.5, C.ok)}
+      `}
+    `, r ? '✅ 室內改放圓厚綠葉植物' : '❌ 客廳財位放尖刺或枯花', r),
+
+    'detail-fierce-art': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <rect x="116" y="48" width="128" height="72" rx="4" fill="#fff" stroke="${r ? C.ok : C.sha}" stroke-width="2.5"/>
+      <rect x="108" y="144" width="144" height="36" rx="6" fill="#e5dfd3" stroke="${C.wallSoft}"/>
+      ${txt(180, 166, '客廳沙發', 10.5, C.muted)}
+      ${!r ? `
+        ${txt(180, 82, '猛獸凶畫・利刃外露', 11.5, C.sha)}
+        ${txt(180, 102, '（下山虎／開鋒刀劍）', 10, C.muted)}
+        ${shaArrow(u, 180, 122, 180, 142)}
+      ` : `
+        <path d="M126,112 L156,74 L182,98 L204,68 L234,112 Z" fill="#89c4a7"/>
+        <circle cx="216" cy="64" r="8" fill="#f5c258"/>
+        ${txt(180, 136, '溫潤明亮山水／溫馨合照・利器入櫃', 10, C.ok)}
+      `}
+    `, r ? '✅ 改掛溫潤山水照・利器入櫃' : '❌ 客廳掛猛獸凶畫・利器外露', r),
+
+    'detail-altar-taboo': (u, r) => wrap(u, C.bgIndoor, `
+      ${roomBox()}
+      <line x1="168" y1="34" x2="168" y2="200" stroke="${C.wall}" stroke-width="4"/>
+      ${!r ? `
+        ${toiletIcon(106, 114)}
+        ${txt(106, 72, '廁所／樓梯背牆', 10.5, C.sha)}
+        <rect x="174" y="84" width="38" height="66" rx="3" fill="#b86b35" stroke="${C.sha}" stroke-width="2"/>
+        ${txt(193, 120, '神桌', 10.5, '#fff')}
+        ${shaArrow(u, 146, 116, 172, 116)}
+        ${txt(256, 120, '背靠廁梯・上方壓樑', 10.5, C.sha)}
+      ` : `
+        <rect x="52" y="42" width="110" height="150" fill="#f3f8f6"/>
+        ${txt(106, 120, '乾燥實心隔間牆', 10.5, C.ok)}
+        <rect x="174" y="84" width="38" height="66" rx="3" fill="#b86b35" stroke="${C.ok}" stroke-width="2"/>
+        ${txt(193, 120, '神桌', 10.5, '#fff')}
+        ${txt(258, 114, '背實面明・上方無樑', 10.5, C.ok)}
+        ${txt(258, 134, '通風防火・微煙安心', 10, C.muted)}
+      `}
+    `, r ? '✅ 背靠乾燥實牆・通風無樑' : '❌ 神桌背廁背梯或上方壓樑', r)
+  };
+
+  window.renderFengshuiDiagram = function (id, showRemedy) {
+    const fn = DRAWERS[id];
+    const uid = id.replace(/[^a-z0-9]/gi, '') + (showRemedy ? 'r' : 's');
+    if (!fn) {
+      return wrap(uid, C.bgIndoor, txt(180, 112, '風水格局圖解', 14, C.ink), '圖解', !!showRemedy);
+    }
+    return fn(uid, !!showRemedy);
+  };
+
+  // 全景鳥瞰互動導覽圖（點選屋內外各區域直接篩出禁忌）
+  window.renderPanoramaMap = function (activeArea) {
+    const zone = (id, x, y, w, h, title, sub, fill, stroke) => {
+      const on = activeArea === id;
+      return `<g class="pano-zone ${on ? 'active' : ''}" data-area="${id}" role="button" tabindex="0">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${on ? '#d9f2e6' : fill}" stroke="${on ? C.ok : stroke}" stroke-width="${on ? 3.5 : 2}"/>
+        ${txt(x + w / 2, y + h / 2 - 4, title, 14, on ? '#0f5c3a' : C.ink)}
+        ${txt(x + w / 2, y + h / 2 + 15, sub, 11, on ? '#1a754d' : C.muted, 'middle', 500)}
+      </g>`;
+    };
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" class="pano-svg" role="img" aria-label="房屋內外環境互動風水導覽圖">
+      <rect width="760" height="410" rx="16" fill="#edf4f3"/>
+      <!-- 大環境馬路 -->
+      <path d="M 16 346 L 744 346 L 744 396 L 16 396 Z" fill="#6f7e84" rx="8"/>
+      <line x1="28" y1="371" x2="732" y2="371" stroke="#f6e7c1" stroke-width="2.5" stroke-dasharray="14,10"/>
+      ${zone('road', 210, 336, 340, 62, '🛣️ 大馬路・彎道・車道水勢', '點此查看：路沖、反弓、剪刀、割腳水', '#f5f1e6', '#3d4c52')}
+
+      <!-- 周邊大環境與室外形煞 -->
+      ${zone('surround', 20, 22, 168, 142, '⛰️ 周邊大環境', '醫院廟宇・地勢・孤峰', '#e2eceb', '#6d8a91')}
+      ${zone('exterior', 572, 22, 168, 142, '🏙️ 窗外室外形煞', '天斬・壁刀・電桿・陽台', '#e2eceb', '#6d8a91')}
+
+      <!-- 主屋體外框 -->
+      <rect x="206" y="22" width="348" height="292" rx="14" fill="#fffdf8" stroke="#1b4d5a" stroke-width="4.5"/>
+      ${txt(380, 44, '🏠 自家住宅平面圖（點擊任一空間檢視該區禁忌）', 13, '#1b4d5a')}
+
+      <!-- 室內各分區 -->
+      ${zone('bedroom', 222, 56, 152, 114, '🛏️ 臥室與書房', '壓樑・床頭・鏡・書桌', '#eef4f7', '#587c8a')}
+      ${zone('kitchen', 386, 56, 152, 114, '🔥 廚房與水火', '水火沖・灶靠・西北火', '#fdf0ea', '#c96f4b')}
+      ${zone('bath', 322, 178, 116, 62, '🚿 中央衛浴', '廁所居中・馬桶朝向', '#eaf4f7', '#4e8ca6')}
+      ${zone('living', 222, 178, 92, 122, '🛋️ 客廳', '穿堂・壓樑・軟裝', '#f7f3e8', '#a38958')}
+      ${zone('entry', 446, 178, 92, 122, '🚪 玄關門戶', '三見・門沖・樓梯', '#f5ede0', '#966c3e')}
+      <rect x="348" y="309" width="64" height="9" rx="2" fill="#8c5a2b"/>
+      ${txt(380, 298, '▲ 大門入口', 11.5, '#8c5a2b')}
+
+      <!-- 左下／右下提示 -->
+      <rect x="20" y="182" width="168" height="132" rx="12" fill="#f7faf9" stroke="#c8dad7" stroke-width="1.5"/>
+      ${txt(104, 212, '💡 使用小提示', 13, '#0f4c5c')}
+      ${txt(104, 238, '點選圖上任何區域', 11.5, C.muted, 'middle', 500)}
+      ${txt(104, 258, '下方立即列出該處', 11.5, C.muted, 'middle', 500)}
+      ${txt(104, 278, '所有風水禁忌與解法', 11.5, C.muted, 'middle', 500)}
+
+      <rect x="572" y="182" width="168" height="132" rx="12" fill="#f7faf9" stroke="#c8dad7" stroke-width="1.5"/>
+      ${txt(656, 212, '🧭 順風順水口訣', 13, '#0f4c5c')}
+      ${txt(656, 238, '藏風聚氣・前明後靠', 11.5, C.muted, 'middle', 500)}
+      ${txt(656, 258, '明廳暗房・潔污分離', 11.5, C.muted, 'middle', 500)}
+      ${txt(656, 278, '水火相濟・以人為本', 11.5, C.muted, 'middle', 500)}
+    </svg>`;
+  };
+
+  // 四象方位吉格視覺圖（左青龍・右白虎・前朱雀・後玄武）
+  window.renderFourBeastsDiagram = function () {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="左青龍右白虎前朱雀後玄武理想方位圖">
+      <rect width="600" height="320" rx="14" fill="#f4f8f6"/>
+      <!-- 後玄武（靠山） -->
+      <path d="M160,92 Q230,20 300,56 Q370,18 440,92 Z" fill="#6b8f7f" opacity="0.88"/>
+      ${txt(300, 62, '後・玄武（靠山宜高厚穩固）', 13, '#ffffff')}
+      <!-- 左青龍（坐屋向門之左側） -->
+      <rect x="34" y="102" width="142" height="114" rx="12" fill="#d9f0e4" stroke="#1f8758" stroke-width="2"/>
+      ${txt(105, 146, '左・青龍（吉動方）', 13, '#146641')}
+      ${txt(105, 168, '宜略高、宜動、宜活絡', 11, '#2c6e50', 'middle', 500)}
+      ${txt(105, 188, '代表貴人、事業與生機', 11, '#2c6e50', 'middle', 500)}
+      <!-- 右白虎 -->
+      <rect x="424" y="102" width="142" height="114" rx="12" fill="#f7efe3" stroke="#b58342" stroke-width="2"/>
+      ${txt(495, 146, '右・白虎（靜守方）', 13, '#8a5d22')}
+      ${txt(495, 168, '宜略低、宜靜、忌逼壓', 11, '#8c6b3f', 'middle', 500)}
+      ${txt(495, 188, '「寧可青龍高萬丈，', 10.5, '#8c6b3f', 'middle', 500)}
+      ${txt(495, 204, '莫教白虎抬頭望」', 10.5, '#8c6b3f', 'middle', 500)}
+      <!-- 中央自家明堂 -->
+      <rect x="218" y="114" width="164" height="90" rx="10" fill="#ffffff" stroke="#0f4c5c" stroke-width="3"/>
+      ${txt(300, 152, '🏠 屋宅主體', 14, '#0f4c5c')}
+      ${txt(300, 174, '坐北朝南・方向以屋內望門為準', 10.5, C.muted, 'middle', 500)}
+      <!-- 前朱雀（明堂） -->
+      <rect x="130" y="232" width="340" height="68" rx="12" fill="#e2f2f7" stroke="#2c7fa1" stroke-width="2"/>
+      ${txt(300, 260, '前・朱雀明堂（屋前宜寬闊明亮、忌高牆逼壓）', 13, '#1b5f7a')}
+      ${txt(300, 282, '若有平緩玉帶水或寬闊公園綠地，最利納氣聚財', 11, '#396f85', 'middle', 500)}
+    </svg>`;
+  };
+})();

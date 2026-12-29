@@ -1,12 +1,12 @@
 {
-  "name": "順風順水",
+  "name": "順風順水｜房屋風水禁忌圖鑑",
   "short_name": "順風順水",
   "lang": "zh-Hant",
-  "description": "順風順水",
+  "description": "房屋座落大環境、室外形煞、室內格局、臥室睡床、廚衛水火與軟裝細節共 42 則風水禁忌圖鑑、古籍典故、原創視覺圖解與看房體檢",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f8f9",
+  "background_color": "#f6f3eb",
   "theme_color": "#0f4c5c",
   "icons": [
     {

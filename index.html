@@ -5,21 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0f4c5c">
-  <title>順風順水</title>
-  <link rel="manifest" href="manifest.webmanifest?v=1">
+  <title>順風順水｜房屋內外環境風水禁忌圖鑑</title>
+  <link rel="manifest" href="manifest.webmanifest?v=2">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
   <style>
     :root {
       --primary: #0f4c5c;
-      --primary-light: #1b6b7d;
-      --accent: #d4a359;
-      --bg: #f4f8f9;
+      --primary2: #19687a;
+      --gold: #d4a359;
+      --gold-soft: #fbf3e1;
+      --bg: #f6f3eb;
       --card: #ffffff;
-      --ink: #173038;
-      --muted: #5c747c;
-      --line: #d6e4e8;
+      --ink: #1b2f35;
+      --muted: #586f77;
+      --line: #dfd8ca;
+      --high: #c93333;
+      --high-bg: #fdecec;
+      --mid: #c46b15;
+      --mid-bg: #fef3e4;
+      --low: #2c7a5b;
+      --low-bg: #eaf6f0;
+      --ok: #1b8255;
+      --ok-bg: #e7f7ef;
+      --base-fs: 16px;
     }
+    html { font-size: var(--base-fs); }
+    html.fs-lg { --base-fs: 18px; }
+    html.fs-xl { --base-fs: 20px; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -27,96 +40,1387 @@
       font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      display: flex;
-      flex-direction: column;
+      line-height: 1.65;
     }
+
+    /* 頂部橫幅 */
     header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      background: linear-gradient(135deg, #0d3f4d 0%, var(--primary) 55%, var(--primary2) 100%);
       color: #fff;
-      padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 18px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 14px;
       text-align: center;
-      box-shadow: 0 3px 12px rgba(15, 76, 92, 0.16);
+      position: relative;
+      box-shadow: 0 3px 14px rgba(13, 63, 77, 0.22);
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.6rem;
-      letter-spacing: 3px;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .ver {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #fef3d9;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(212, 163, 89, 0.65);
-      border-radius: 999px;
-      padding: 2px 10px;
-    }
-    header p {
-      margin: 6px 0 0;
-      font-size: 0.95rem;
-      color: #d9eef2;
-    }
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 720px;
+    .head-top {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 18px 48px;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
     }
-    .card {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 32px 24px;
-      text-align: center;
-      box-shadow: 0 6px 24px rgba(15, 76, 92, 0.08);
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      flex-shrink: 0;
     }
-    .card img {
-      width: 84px;
-      height: 84px;
-      border-radius: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(15, 76, 92, 0.18);
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 2.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    .card h2 {
-      margin: 0 0 8px;
-      font-size: 1.3rem;
+    .ver {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fef3d9;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(212, 163, 89, 0.7);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .sub {
+      margin: 5px 0 0;
+      font-size: 0.9rem;
+      color: #d7ecf0;
+    }
+    .fs-bar {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: #e6f4f7;
+    }
+    .fs-bar button {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: transparent;
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fs-bar button.on {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #241b0b;
+    }
+
+    /* 主分頁導覽列 */
+    nav.main-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--line);
+      padding: 9px 12px;
+      box-shadow: 0 2px 10px rgba(27, 47, 53, 0.06);
+    }
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      justify-content: center;
+    }
+    .nav-wrap::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid #d5cebe;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      min-height: 42px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .nav-btn.on {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 76, 92, 0.25);
+    }
+    .nav-badge {
+      background: rgba(255, 255, 255, 0.24);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .nav-btn:not(.on) .nav-badge {
+      background: #efeae0;
       color: var(--primary);
     }
-    .card p {
-      margin: 0;
-      font-size: 0.98rem;
+
+    /* 主內容區 */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+    .view { display: none; }
+    .view.on { display: block; }
+
+    /* 搜尋與篩選區 */
+    .filter-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px rgba(27, 47, 53, 0.05);
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      background: #f9f7f2;
+      border: 2px solid #d9d1c2;
+      border-radius: 12px;
+      padding: 4px 12px;
+    }
+    .search-box:focus-within { border-color: var(--primary); background: #fff; }
+    .search-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      padding: 7px 6px;
+      color: var(--ink);
+      outline: none;
+      font-family: inherit;
+    }
+    .clear-btn {
+      border: none;
+      background: #e7e1d5;
+      color: var(--ink);
+      border-radius: 999px;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-weight: 800;
+      display: none;
+    }
+    .clear-btn.show { display: inline-flex; align-items: center; justify-content: center; }
+
+    .sev-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .sev-chip {
+      border: 1.5px solid #d5cebe;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sev-chip.on {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .sev-chip.fav-chip.on {
+      background: #c78b1b;
+      border-color: #c78b1b;
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .cat-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid #d8d0c1;
+      background: #fcfaf5;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .cat-pill:hover { border-color: var(--primary); }
+    .cat-pill.on {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #5b3b06;
+      box-shadow: 0 2px 6px rgba(212, 163, 89, 0.25);
+    }
+    .cat-pill small {
+      font-weight: 700;
+      opacity: 0.78;
+    }
+
+    .summary-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 2px 12px;
+      font-size: 0.92rem;
       color: var(--muted);
-      line-height: 1.7;
+    }
+    .summary-strip strong { color: var(--primary); }
+
+    /* 卡片網格 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .fs-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      box-shadow: 0 3px 10px rgba(27, 47, 53, 0.05);
+    }
+    .fs-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary2);
+      box-shadow: 0 8px 22px rgba(15, 76, 92, 0.14);
+    }
+    .card-svg {
+      background: #f4f1e8;
+      padding: 10px 10px 4px;
+      position: relative;
+    }
+    .card-svg svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+    .card-marks {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 5px;
+    }
+    .mark-dot {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .card-body {
+      padding: 12px 15px 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 7px;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cat-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #e6f2f4;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .sev-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .sev-high { color: var(--high); background: var(--high-bg); }
+    .sev-medium { color: var(--mid); background: var(--mid-bg); }
+    .sev-low { color: var(--low); background: var(--low-bg); }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .card-alias {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 0.93rem;
+      color: #364d54;
+      line-height: 1.55;
+      flex: 1;
+    }
+    .impact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .impact-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #5c4b30;
+      background: #f5efe2;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .card-foot {
+      margin-top: 4px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* 詳情彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 31, 36, 0.62);
+      z-index: 100;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 18px 12px 42px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 820px;
+      background: #fffdf9;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head {
+      background: linear-gradient(135deg, #0d3f4d, var(--primary2));
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .modal-head h2 {
+      margin: 4px 0 2px;
+      font-size: 1.35rem;
+      line-height: 1.35;
+    }
+    .modal-head .alias-line {
+      font-size: 0.88rem;
+      color: #d6edf2;
+    }
+    .modal-close {
+      border: 1.5px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 18px 20px 24px;
+    }
+    .diagram-stage {
+      background: #f5f1e7;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .diagram-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .toggle-btn {
+      border: 2px solid #d5cebe;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .toggle-btn.on-sha {
+      background: var(--high);
+      border-color: var(--high);
+      color: #fff;
+    }
+    .toggle-btn.on-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .diagram-large svg {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      display: block;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(27, 47, 53, 0.08);
+    }
+    .remedy-caption {
+      margin: 10px 0 2px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .act-btn {
+      flex: 1 1 180px;
+      border: 2px solid #d5cebe;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .act-btn.active-check {
+      background: var(--high-bg);
+      border-color: var(--high);
+      color: var(--high);
+    }
+    .act-btn.active-fav {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #704906;
+    }
+
+    .info-block {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .info-block h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .quote-box {
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      padding: 10px 13px;
+      border-radius: 0 10px 10px 0;
+      margin: 6px 0 10px;
+      font-weight: 700;
+      color: #543809;
+    }
+    .quote-src {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #825b1c;
+      margin-top: 3px;
+    }
+    .info-block p {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #2f434a;
+    }
+    .remedy-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .remedy-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+    }
+    .remedy-box.modern { background: #eef7f3; border-color: #b7decb; }
+    .remedy-box.trad { background: #fbf6ec; border-color: #e4d1ad; }
+    .remedy-box h4 {
+      margin: 0 0 7px;
+      font-size: 0.96rem;
+    }
+    .remedy-box.modern h4 { color: #12613e; }
+    .remedy-box.trad h4 { color: #754e10; }
+    .remedy-box ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.93rem;
+    }
+    .remedy-box li { margin-bottom: 5px; }
+
+    /* 全景互動導覽圖 */
+    .pano-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(27, 47, 53, 0.06);
+    }
+    .pano-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pano-head h2 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+    .pano-svg { width: 100%; height: auto; display: block; }
+    .pano-zone { cursor: pointer; transition: opacity 0.15s; }
+    .pano-zone:hover rect { filter: brightness(0.96); stroke-width: 3; }
+
+    /* 體檢表 */
+    .score-banner {
+      background: linear-gradient(135deg, #0f4c5c, #1c7183);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 6px 20px rgba(15, 76, 92, 0.2);
+    }
+    .score-num {
+      font-size: 2.7rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #fce2a6;
+    }
+    .score-meta h2 { margin: 0 0 4px; font-size: 1.25rem; }
+    .score-meta p { margin: 0; font-size: 0.94rem; color: #d8eef2; }
+    .score-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-light {
+      border: 1.5px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-gold {
+      border: none;
+      background: var(--gold);
+      color: #241908;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .check-group {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .check-group h3 {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+      color: var(--primary);
+      border-bottom: 1.5px solid #efeae0;
+      padding-bottom: 7px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .check-item:hover { background: #f8f5ee; }
+    .check-item.checked { background: #fdf1f1; }
+    .check-item input {
+      width: 21px;
+      height: 21px;
+      margin-top: 2px;
+      accent-color: var(--high);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-info { flex: 1; }
+    .check-info strong { display: inline; font-size: 0.98rem; }
+    .check-info .c-sub { display: block; font-size: 0.86rem; color: var(--muted); }
+    .check-view-btn {
+      border: 1.5px solid #cfd8da;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .report-box {
+      background: #fff;
+      border: 2px solid var(--ok);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .report-box h3 { margin: 0 0 10px; color: var(--ok); font-size: 1.12rem; }
+    .report-row {
+      padding: 10px 0;
+      border-top: 1px dashed var(--line);
+    }
+    .report-row:first-of-type { border-top: none; }
+
+    /* 典籍與心法頁 */
+    .classic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .classic-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 10px rgba(27,47,53,0.04);
+    }
+    .classic-card h3 { margin: 0 0 4px; color: var(--primary); font-size: 1.1rem; }
+    .classic-author { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; }
+    .principle-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .principle-card {
+      background: #f9f6ee;
+      border: 1px solid #e2d8c5;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .principle-card h4 { margin: 0 0 6px; color: var(--primary); font-size: 1rem; }
+    .principle-card p { margin: 0; font-size: 0.92rem; color: #3d5259; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1.5px dashed var(--line);
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.32rem; }
+      .nav-wrap { justify-content: flex-start; }
+      .card-grid { grid-template-columns: 1fr; }
+      .modal-body { padding: 14px; }
+    }
+
+    @media print {
+      header, nav.main-nav, .score-btns, .check-view-btn, .modal-backdrop { display: none !important; }
+      body { background: #fff; color: #000; }
+      main { padding: 0; max-width: 100%; }
+      .score-banner { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
+      .score-num { color: #000; }
+      .score-meta p { color: #333; }
+      .check-group { break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>順風順水 <span class="ver">v1.0</span></h1>
-    <p>專案初始建立完成，準備開始建置功能</p>
+    <div class="head-top">
+      <img src="icon.svg" alt="順風順水" class="brand-icon">
+      <h1>順風順水 <span class="ver">v2.0</span></h1>
+    </div>
+    <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
+    <div class="fs-bar" role="group" aria-label="字體大小切換">
+      <span>字體：</span>
+      <button type="button" data-fs="md" class="on">標準</button>
+      <button type="button" data-fs="lg">大</button>
+      <button type="button" data-fs="xl">特大</button>
+    </div>
   </header>
+
+  <nav class="main-nav" aria-label="主功能分頁">
+    <div class="nav-wrap">
+      <button type="button" class="nav-btn on" data-tab="guide">📖 禁忌圖鑑 <span class="nav-badge" id="navTotal">42</span></button>
+      <button type="button" class="nav-btn" data-tab="pano">🗺️ 屋宅互動找煞</button>
+      <button type="button" class="nav-btn" data-tab="check">✅ 看房居家體檢 <span class="nav-badge" id="navChecked">0</span></button>
+      <button type="button" class="nav-btn" data-tab="classics">📜 典籍與心法</button>
+    </div>
+  </nav>
+
   <main>
-    <section class="card">
-      <img src="icon.svg" alt="順風順水圖示">
-      <h2>順風順水（pppchin10）</h2>
-      <p>倉庫與基本 PWA 骨架已建立完成。<br>隨時可以告訴我您想加入的功能與畫面設計！</p>
+    <!-- 分頁一：禁忌圖鑑 -->
+    <section id="view-guide" class="view on">
+      <div class="filter-panel">
+        <div class="search-row">
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="searchInput" type="search" placeholder="搜尋禁忌名稱、古籍、部位或解法（例：穿堂、壁刀、床頭、水火、鏡子）" autocomplete="off">
+            <button type="button" id="clearSearch" class="clear-btn" aria-label="清除搜尋">✕</button>
+          </div>
+          <div class="sev-row" id="sevRow">
+            <button type="button" class="sev-chip on" data-sev="all">全部等級</button>
+            <button type="button" class="sev-chip" data-sev="high">🔴 重煞優先避</button>
+            <button type="button" class="sev-chip" data-sev="medium">🟠 中煞宜化解</button>
+            <button type="button" class="sev-chip" data-sev="low">🟡 輕煞留意</button>
+            <button type="button" class="sev-chip fav-chip" id="favFilterBtn">⭐ 只看收藏</button>
+          </div>
+        </div>
+        <div class="cat-bar" id="catBar"></div>
+      </div>
+
+      <div class="summary-strip">
+        <span id="resultCount">顯示 <strong>42</strong> 則風水禁忌（點擊卡片可放大看「禁忌 vs 化解」雙圖與典故）</span>
+        <span id="catHint"></span>
+      </div>
+
+      <div class="card-grid" id="cardGrid"></div>
+    </section>
+
+    <!-- 分頁二：屋宅互動找煞 -->
+    <section id="view-pano" class="view">
+      <div class="pano-card">
+        <div class="pano-head">
+          <h2>🗺️ 房屋內外全景互動導覽圖</h2>
+          <button type="button" class="sev-chip" id="panoResetBtn">顯示全部區域</button>
+        </div>
+        <div id="panoContainer"></div>
+      </div>
+      <div class="summary-strip">
+        <span id="panoStatus"></span>
+      </div>
+      <div class="card-grid" id="panoGrid"></div>
+    </section>
+
+    <!-- 分頁三：看房居家體檢 -->
+    <section id="view-check" class="view">
+      <div class="score-banner">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div class="score-num" id="scoreNum">100</div>
+          <div class="score-meta">
+            <h2 id="scoreGrade">順風順水・格局優良</h2>
+            <p id="scoreDesc">勾選看房現場或自家遇到的狀況，系統將自動計算分數並整理專屬化解建議清單。</p>
+          </div>
+        </div>
+        <div class="score-btns">
+          <button type="button" class="btn-light" id="resetCheckBtn">↺ 清空重測</button>
+          <button type="button" class="btn-gold" id="printCheckBtn">🖨️ 列印體檢報告</button>
+        </div>
+      </div>
+
+      <div id="checkReportArea"></div>
+      <div id="checkListArea"></div>
+    </section>
+
+    <!-- 分頁四：典籍與心法 -->
+    <section id="view-classics" class="view">
+      <div class="pano-card">
+        <div class="pano-head">
+          <h2>🧭 理想陽宅四象方位圖（左青龍・右白虎・前朱雀・後玄武）</h2>
+        </div>
+        <div id="fourBeastsContainer" style="max-width:680px;margin:0 auto;"></div>
+      </div>
+
+      <div class="pano-card">
+        <h2 style="margin:0 0 8px;font-size:1.2rem;color:var(--primary);">🌿 看懂風水的三大健康心法</h2>
+        <div class="principle-list">
+          <div class="principle-card">
+            <h4>1. 先科學安全，再看形勢</h4>
+            <p>真正的陽宅風水本質是「古代環境建築學」。採光、通風、噪音、安全逃生、防潮與動線順暢永遠排第一，把物理環境顧好，多數形煞自然迎刃而解。</p>
+          </div>
+          <div class="principle-card">
+            <h4>2. 以人為本，心安即吉</h4>
+            <p>沒有十全十美的房子，只有住起來自在舒服的家。遇見中輕度瑕疵時，善用屏風、窗簾、綠植、照明與收納調整，切忌過度恐慌或花冤枉錢買誇大法器。</p>
+          </div>
+          <div class="principle-card">
+            <h4>3. 睦鄰友善，和氣生財</h4>
+            <p>室外化煞優先選擇氣密窗、百葉簾、寬葉植栽等柔和方式，避免亂掛尖銳八卦鏡正照對門鄰居而起糾紛；鄰里和睦、家內整潔明亮，就是最強的旺宅氣場。</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin:18px 2px 6px;font-size:1.2rem;color:var(--primary);">📚 本圖鑑引用之六大傳統風水典籍</h2>
+      <div class="classic-grid" id="classicGrid"></div>
     </section>
   </main>
+
+  <!-- 詳情彈窗 -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div id="modalTags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;"></div>
+          <h2 id="modalTitle"></h2>
+          <div class="alias-line" id="modalAlias"></div>
+        </div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="diagrams.js"></script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    (function () {
+      const ITEMS = window.FENGSHUI_ITEMS || [];
+      const CATS = window.FENGSHUI_CATEGORIES || [];
+      const CLASSICS = window.FENGSHUI_CLASSICS || [];
+      const STORE_CHECK = 'pppchin10_checked_v2';
+      const STORE_FAV = 'pppchin10_fav_v2';
+      const STORE_FS = 'pppchin10_fs_v2';
+
+      const AREA_NAMES = {
+        road: '大馬路・彎道・車道水勢',
+        surround: '周邊大環境（醫院／廟宇／地勢）',
+        exterior: '窗外室外形煞與陽台',
+        living: '客廳・整體格局與軟裝',
+        entry: '玄關・大門與樓梯動線',
+        bedroom: '臥室睡床與書房',
+        kitchen: '廚房爐灶與水火配置',
+        bath: '中央衛浴與馬桶'
+      };
+
+      const SEV_LABEL = {
+        high: { text: '🔴 重煞優先避開', cls: 'sev-high', deduct: 12 },
+        medium: { text: '🟠 中煞務必化解', cls: 'sev-medium', deduct: 7 },
+        low: { text: '🟡 輕煞留意調整', cls: 'sev-low', deduct: 3 }
+      };
+
+      function loadSet(key) {
+        try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); }
+        catch { return new Set(); }
+      }
+      function saveSet(key, set) {
+        try { localStorage.setItem(key, JSON.stringify([...set])); } catch {}
+      }
+
+      const state = {
+        tab: 'guide',
+        cat: 'all',
+        sev: 'all',
+        favOnly: false,
+        q: '',
+        panoArea: null,
+        checked: loadSet(STORE_CHECK),
+        favs: loadSet(STORE_FAV),
+        modalId: null,
+        modalRemedy: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // 字體大小設定
+      function applyFontSize(size) {
+        document.documentElement.classList.remove('fs-lg', 'fs-xl');
+        if (size === 'lg') document.documentElement.classList.add('fs-lg');
+        if (size === 'xl') document.documentElement.classList.add('fs-xl');
+        document.querySelectorAll('.fs-bar button').forEach((b) => {
+          b.classList.toggle('on', b.dataset.fs === size);
+        });
+        try { localStorage.setItem(STORE_FS, size); } catch {}
+      }
+      document.querySelectorAll('.fs-bar button').forEach((b) => {
+        b.addEventListener('click', () => applyFontSize(b.dataset.fs));
       });
-    }
+      applyFontSize(localStorage.getItem(STORE_FS) || 'md');
+
+      // 主分頁切換
+      function switchTab(tab) {
+        state.tab = tab;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+        document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + tab));
+        if (tab === 'pano') renderPanorama();
+        if (tab === 'check') renderCheckup();
+      }
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.addEventListener('click', () => switchTab(b.dataset.tab));
+      });
+
+      function catName(catId) {
+        const c = CATS.find((x) => x.id === catId);
+        return c ? `${c.icon} ${c.name}` : catId;
+      }
+
+      // 渲染分類膠囊
+      function renderCats() {
+        const bar = $('catBar');
+        bar.innerHTML = CATS.map((c) => {
+          const cnt = c.id === 'all' ? ITEMS.length : ITEMS.filter((x) => x.category === c.id).length;
+          return `<button type="button" class="cat-pill ${state.cat === c.id ? 'on' : ''}" data-cat="${c.id}">
+            <span>${c.icon} ${c.name}</span><small>(${cnt})</small>
+          </button>`;
+        }).join('');
+        bar.querySelectorAll('.cat-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.cat = btn.dataset.cat;
+            renderCats();
+            renderCards();
+          });
+        });
+      }
+
+      // 產出單張禁忌卡片 HTML
+      function cardHTML(item) {
+        const sev = SEV_LABEL[item.severity] || SEV_LABEL.medium;
+        const isChecked = state.checked.has(item.id);
+        const isFav = state.favs.has(item.id);
+        return `<article class="fs-card" data-id="${item.id}" tabindex="0">
+          <div class="card-svg">
+            ${window.renderFengshuiDiagram(item.id, false)}
+            <div class="card-marks">
+              ${isChecked ? '<span class="mark-dot" style="color:#c93333;">⚠️ 家中有此況</span>' : ''}
+              ${isFav ? '<span class="mark-dot" style="color:#b37a0b;">⭐ 已收藏</span>' : ''}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="cat-tag">${catName(item.category)}</span>
+              <span class="sev-tag ${sev.cls}">${sev.text}</span>
+            </div>
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-alias">別名：${item.alias}</div>
+            <p class="card-desc">${item.shortDesc}</p>
+            <div class="impact-row">
+              ${item.impacts.map((t) => `<span class="impact-pill">影響：${t}</span>`).join('')}
+            </div>
+            <div class="card-foot">
+              <span>📜 ${item.classicSource.split('・')[0]}</span>
+              <span>查看典故與化解圖 ➔</span>
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function bindCardClicks(container) {
+        container.querySelectorAll('.fs-card').forEach((el) => {
+          const open = () => openModal(el.dataset.id);
+          el.addEventListener('click', open);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+          });
+        });
+      }
+
+      // 渲染圖鑑卡片列表
+      function renderCards() {
+        const q = state.q.trim().toLowerCase();
+        const filtered = ITEMS.filter((item) => {
+          if (state.cat !== 'all' && item.category !== state.cat) return false;
+          if (state.sev !== 'all' && item.severity !== state.sev) return false;
+          if (state.favOnly && !state.favs.has(item.id)) return false;
+          if (q) {
+            const hay = [
+              item.title, item.alias, item.shortDesc, item.classicSource,
+              item.classicQuote, item.originStory, item.modernScience,
+              item.impacts.join(' '), item.remediesModern.join(' '), item.remediesTraditional.join(' ')
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const curCat = CATS.find((c) => c.id === state.cat);
+        $('resultCount').innerHTML = `顯示 <strong>${filtered.length}</strong> / ${ITEMS.length} 則風水禁忌（點卡片看典故與化解對照圖）`;
+        $('catHint').textContent = curCat ? curCat.desc : '';
+        $('navTotal').textContent = ITEMS.length;
+        $('navChecked').textContent = state.checked.size;
+
+        const grid = $('cardGrid');
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+            <p style="font-size:1.1rem;font-weight:800;margin:0 0 6px;">找不到符合條件的風水禁忌</p>
+            <p style="margin:0;">請試著更換關鍵字、切回「全部等級」或取消「只看收藏」。</p>
+          </div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map(cardHTML).join('');
+        bindCardClicks(grid);
+      }
+
+      // 搜尋與等級篩選
+      $('searchInput').addEventListener('input', (e) => {
+        state.q = e.target.value;
+        $('clearSearch').classList.toggle('show', !!state.q);
+        renderCards();
+      });
+      $('clearSearch').addEventListener('click', () => {
+        state.q = '';
+        $('searchInput').value = '';
+        $('clearSearch').classList.remove('show');
+        renderCards();
+      });
+      $('sevRow').querySelectorAll('[data-sev]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.sev = btn.dataset.sev;
+          $('sevRow').querySelectorAll('[data-sev]').forEach((b) => b.classList.toggle('on', b.dataset.sev === state.sev));
+          renderCards();
+        });
+      });
+      $('favFilterBtn').addEventListener('click', () => {
+        state.favOnly = !state.favOnly;
+        $('favFilterBtn').classList.toggle('on', state.favOnly);
+        renderCards();
+      });
+
+      // 詳情彈窗
+      function openModal(id) {
+        const item = ITEMS.find((x) => x.id === id);
+        if (!item) return;
+        state.modalId = id;
+        state.modalRemedy = false;
+        renderModalContent(item);
+        $('detailModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        $('detailModal').classList.remove('open');
+        document.body.style.overflow = '';
+        state.modalId = null;
+      }
+
+      function renderModalContent(item) {
+        const sev = SEV_LABEL[item.severity] || SEV_LABEL.medium;
+        const isChecked = state.checked.has(item.id);
+        const isFav = state.favs.has(item.id);
+
+        $('modalTags').innerHTML = `
+          <span class="cat-tag" style="background:rgba(255,255,255,0.2);color:#fff;">${catName(item.category)}</span>
+          <span class="sev-tag ${sev.cls}">${sev.text}</span>
+        `;
+        $('modalTitle').textContent = item.title;
+        $('modalAlias').textContent = `別名：${item.alias} ｜ 影響層面：${item.impacts.join('・')}`;
+
+        $('modalBody').innerHTML = `
+          <div class="diagram-stage">
+            <div class="diagram-toggle">
+              <button type="button" class="toggle-btn ${!state.modalRemedy ? 'on-sha' : ''}" id="btnShowSha">❌ 問題禁忌格局圖</button>
+              <button type="button" class="toggle-btn ${state.modalRemedy ? 'on-ok' : ''}" id="btnShowOk">✅ 化解改善示意圖</button>
+            </div>
+            <div class="diagram-large" id="modalDiagramBox">
+              ${window.renderFengshuiDiagram(item.id, state.modalRemedy)}
+            </div>
+            ${state.modalRemedy ? `<p class="remedy-caption">💡 化解重點：${item.remedyNote}</p>` : ''}
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="act-btn ${isChecked ? 'active-check' : ''}" id="btnToggleCheck">
+              ${isChecked ? '⚠️ 已標記「我家／看房有這狀況」（點擊取消）' : '☑️ 標記「我家／看房有這狀況」加入體檢'}
+            </button>
+            <button type="button" class="act-btn ${isFav ? 'active-fav' : ''}" id="btnToggleFav">
+              ${isFav ? '⭐ 已收藏此禁忌' : '☆ 收藏備忘'}
+            </button>
+          </div>
+
+          <div class="info-block">
+            <h3>📜 古籍典故與由來</h3>
+            <div class="quote-box">
+              ${item.classicQuote}
+              <span class="quote-src">—— 出處：${item.classicSource}</span>
+            </div>
+            <p>${item.originStory}</p>
+          </div>
+
+          <div class="info-block">
+            <h3>🔬 現代科學與居住影響解析</h3>
+            <p>${item.modernScience}</p>
+          </div>
+
+          <div class="info-block">
+            <h3>🛡️ 實用化解方式（現代裝修 × 傳統風水）</h3>
+            <div class="remedy-cols">
+              <div class="remedy-box modern">
+                <h4>🏠 現代裝修與生活實作（優先建議）</h4>
+                <ul>${item.remediesModern.map((x) => `<li>${x}</li>`).join('')}</ul>
+              </div>
+              <div class="remedy-box trad">
+                <h4>🏮 傳統風水擺設與氣場調和</h4>
+                <ul>${item.remediesTraditional.map((x) => `<li>${x}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </div>
+        `;
+
+        $('btnShowSha').addEventListener('click', () => {
+          state.modalRemedy = false;
+          renderModalContent(item);
+        });
+        $('btnShowOk').addEventListener('click', () => {
+          state.modalRemedy = true;
+          renderModalContent(item);
+        });
+        $('btnToggleCheck').addEventListener('click', () => {
+          if (state.checked.has(item.id)) state.checked.delete(item.id);
+          else state.checked.add(item.id);
+          saveSet(STORE_CHECK, state.checked);
+          renderModalContent(item);
+          renderCards();
+          if (state.tab === 'pano') renderPanorama();
+          if (state.tab === 'check') renderCheckup();
+        });
+        $('btnToggleFav').addEventListener('click', () => {
+          if (state.favs.has(item.id)) state.favs.delete(item.id);
+          else state.favs.add(item.id);
+          saveSet(STORE_FAV, state.favs);
+          renderModalContent(item);
+          renderCards();
+          if (state.tab === 'pano') renderPanorama();
+        });
+      }
+
+      $('modalClose').addEventListener('click', closeModal);
+      $('detailModal').addEventListener('click', (e) => {
+        if (e.target === $('detailModal')) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.modalId) closeModal();
+      });
+
+      // 全景互動導覽圖
+      function renderPanorama() {
+        $('panoContainer').innerHTML = window.renderPanoramaMap(state.panoArea);
+        $('panoContainer').querySelectorAll('.pano-zone').forEach((z) => {
+          const select = () => {
+            const a = z.dataset.area;
+            state.panoArea = state.panoArea === a ? null : a;
+            renderPanorama();
+          };
+          z.addEventListener('click', select);
+          z.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); }
+          });
+        });
+
+        const list = state.panoArea ? ITEMS.filter((x) => x.area === state.panoArea) : ITEMS;
+        $('panoStatus').innerHTML = state.panoArea
+          ? `目前選取區域：<strong>${AREA_NAMES[state.panoArea] || state.panoArea}</strong>（共 <strong>${list.length}</strong> 則常見禁忌）`
+          : `點擊上方屋宅內外任一區塊即可精準篩選（目前顯示全部 <strong>${list.length}</strong> 則）`;
+        $('panoGrid').innerHTML = list.map(cardHTML).join('');
+        bindCardClicks($('panoGrid'));
+      }
+      $('panoResetBtn').addEventListener('click', () => {
+        state.panoArea = null;
+        renderPanorama();
+      });
+
+      // 看房／居家風水體檢表
+      function renderCheckup() {
+        let score = 100;
+        const checkedItems = ITEMS.filter((x) => state.checked.has(x.id));
+        checkedItems.forEach((x) => { score -= (SEV_LABEL[x.severity]?.deduct || 5); });
+        score = Math.max(0, score);
+
+        $('scoreNum').textContent = score;
+        $('navChecked').textContent = checkedItems.length;
+
+        let grade = '順風順水・格局優良';
+        let desc = '目前沒有勾選明顯禁忌，保持室內明亮通風、整潔有序，就是極佳的好宅氣場！';
+        if (checkedItems.length === 0) {
+          grade = '順風順水・格局優良';
+          desc = '目前沒有勾選明顯禁忌，勾選看房現場或自家遇到的狀況後，系統會自動計算分數並整理專屬化解清單。';
+        } else if (score >= 85) {
+          grade = '整體良好・微調即圓滿';
+          desc = `已勾選 ${checkedItems.length} 項輕微留意點，透過簡單的窗簾、綠植或家具調整即可化解。`;
+        } else if (score >= 65) {
+          grade = '中等格局・建議優先化解';
+          desc = `已勾選 ${checkedItems.length} 項風水禁忌，建議參考下方專屬化解清單逐項改善。`;
+        } else {
+          grade = '形煞較多・看房建議審慎評估';
+          desc = `已勾選 ${checkedItems.length} 項（含多項重煞）。若是看房階段建議多比較；若為現居處，請優先處理紅色重煞項目。`;
+        }
+        $('scoreGrade').textContent = grade;
+        $('scoreDesc').textContent = desc;
+
+        const reportEl = $('checkReportArea');
+        if (checkedItems.length > 0) {
+          const order = { high: 1, medium: 2, low: 3 };
+          const sorted = [...checkedItems].sort((a, b) => order[a.severity] - order[b.severity]);
+          reportEl.innerHTML = `<div class="report-box">
+            <h3>🛡️ 您的專屬優先化解清單（依嚴重度排序，共 ${sorted.length} 項）</h3>
+            ${sorted.map((it) => {
+              const sev = SEV_LABEL[it.severity];
+              return `<div class="report-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                  <strong>${it.title} <span class="sev-tag ${sev.cls}">${sev.text}</span></strong>
+                  <button type="button" class="check-view-btn" data-open="${it.id}">看圖解詳情</button>
+                </div>
+                <div style="font-size:0.93rem;color:#145c3c;">✅ 建議解法：${it.remedyNote}</div>
+                <div style="font-size:0.88rem;color:var(--muted);margin-top:2px;">• ${it.remediesModern[0]}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+          reportEl.querySelectorAll('[data-open]').forEach((b) => {
+            b.addEventListener('click', () => openModal(b.dataset.open));
+          });
+        } else {
+          reportEl.innerHTML = '';
+        }
+
+        const groups = CATS.filter((c) => c.id !== 'all');
+        $('checkListArea').innerHTML = groups.map((c) => {
+          const items = ITEMS.filter((x) => x.category === c.id);
+          return `<div class="check-group">
+            <h3>${c.icon} ${c.name}（${items.length} 項）</h3>
+            ${items.map((it) => {
+              const on = state.checked.has(it.id);
+              const sev = SEV_LABEL[it.severity];
+              return `<label class="check-item ${on ? 'checked' : ''}">
+                <input type="checkbox" data-cid="${it.id}" ${on ? 'checked' : ''}>
+                <div class="check-info">
+                  <strong>${it.title}</strong> <span class="sev-tag ${sev.cls}">${sev.text}</span>
+                  <span class="c-sub">${it.shortDesc}</span>
+                </div>
+                <button type="button" class="check-view-btn" data-open="${it.id}">圖解</button>
+              </label>`;
+            }).join('')}
+          </div>`;
+        }).join('');
+
+        $('checkListArea').querySelectorAll('input[data-cid]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const id = chk.dataset.cid;
+            if (chk.checked) state.checked.add(id);
+            else state.checked.delete(id);
+            saveSet(STORE_CHECK, state.checked);
+            renderCheckup();
+            renderCards();
+          });
+        });
+        $('checkListArea').querySelectorAll('[data-open]').forEach((b) => {
+          b.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openModal(b.dataset.open);
+          });
+        });
+      }
+
+      $('resetCheckBtn').addEventListener('click', () => {
+        if (state.checked.size === 0) return;
+        if (!confirm('確定要清空所有已勾選的體檢項目嗎？')) return;
+        state.checked.clear();
+        saveSet(STORE_CHECK, state.checked);
+        renderCheckup();
+        renderCards();
+      });
+      $('printCheckBtn').addEventListener('click', () => window.print());
+
+      // 渲染典籍與四象圖
+      function renderClassics() {
+        $('fourBeastsContainer').innerHTML = window.renderFourBeastsDiagram();
+        $('classicGrid').innerHTML = CLASSICS.map((c) => `
+          <article class="classic-card">
+            <h3>${c.book}</h3>
+            <div class="classic-author">作者／時代：${c.author}</div>
+            <div class="quote-box" style="margin:6px 0 10px;font-size:0.93rem;">${c.core}</div>
+            <p style="margin:0;font-size:0.92rem;color:#3d5259;">${c.desc}</p>
+          </article>
+        `).join('');
+      }
+
+      // 初始化
+      renderCats();
+      renderCards();
+      renderClassics();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
   </script>
 </body>
 </html>
