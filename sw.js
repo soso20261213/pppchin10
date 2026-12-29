@@ -1,5 +1,5 @@
 const PREFIX = 'pppchin10-';
-const CACHE = 'pppchin10-v2.2';
+const CACHE = 'pppchin10-v2.3';
 const ASSETS = [
   './',
   './index.html',

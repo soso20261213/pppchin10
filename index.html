@@ -885,6 +885,80 @@
     .principle-card h4 { margin: 0 0 6px; color: var(--primary); font-size: 1rem; }
     .principle-card p { margin: 0; font-size: 0.92rem; color: #3d5259; }
 
+    /* 速算工具與草皮推薦表 */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .tool-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 3px 12px rgba(27,47,53,0.05);
+    }
+    .tool-card h3 { margin: 0 0 8px; color: var(--primary); font-size: 1.1rem; }
+    .tool-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0 12px;
+      flex-wrap: wrap;
+    }
+    .tool-input-row input {
+      width: 116px;
+      padding: 8px 12px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border: 2px solid #cfd8da;
+      border-radius: 10px;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .tool-input-row input:focus { outline: none; border-color: var(--primary); }
+    .tool-result {
+      background: #f8f6ef;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+    .tool-result.is-good { background: var(--ok-bg); border-color: #9dd4b8; }
+    .tool-result.is-bad { background: var(--high-bg); border-color: #ebb0b0; }
+    .lawn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .lawn-card {
+      background: #f7fbf8;
+      border: 1.5px solid #c3e0cd;
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+    .lawn-card h4 { margin: 0 0 4px; color: #125c3a; font-size: 1.04rem; }
+    .lawn-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: #dff3e7;
+      color: #0e5937;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .lawn-specs {
+      font-size: 0.86rem;
+      color: #2c4a3e;
+      margin: 0 0 8px;
+      line-height: 1.6;
+    }
+    .lawn-note { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -917,7 +991,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v2.2</span></h1>
+      <h1>順風順水 <span class="ver">v2.3</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -930,10 +1004,10 @@
 
   <nav class="main-nav" aria-label="主功能分頁">
     <div class="nav-wrap">
-      <button type="button" class="nav-btn on" data-tab="guide">📖 禁忌圖鑑 <span class="nav-badge" id="navTotal">42</span></button>
+      <button type="button" class="nav-btn on" data-tab="guide">📖 禁忌圖鑑 <span class="nav-badge" id="navTotal">56</span></button>
       <button type="button" class="nav-btn" data-tab="pano">🗺️ 屋宅互動找煞</button>
       <button type="button" class="nav-btn" data-tab="check">✅ 看房居家體檢 <span class="nav-badge" id="navChecked">0</span></button>
-      <button type="button" class="nav-btn" data-tab="classics">📜 典籍與心法</button>
+      <button type="button" class="nav-btn" data-tab="classics">📜 典籍・草皮與速算</button>
     </div>
   </nav>
 
@@ -944,7 +1018,7 @@
         <div class="search-row">
           <div class="search-box">
             <span>🔍</span>
-            <input id="searchInput" type="search" placeholder="搜尋禁忌名稱、古籍、部位或解法（例：穿堂、壁刀、床頭、水火、鏡子）" autocomplete="off">
+            <input id="searchInput" type="search" placeholder="搜尋禁忌、部位或細節（例：樓梯、滴水房、池塘、草皮、穿堂、壁刀、魯班尺）" autocomplete="off">
             <button type="button" id="clearSearch" class="clear-btn" aria-label="清除搜尋">✕</button>
           </div>
           <div class="sev-row" id="sevRow">
@@ -1001,8 +1075,47 @@
       <div id="checkListArea"></div>
     </section>
 
-    <!-- 分頁四：典籍與心法 -->
+    <!-- 分頁四：典籍、草皮品種與速算工具 -->
     <section id="view-classics" class="view">
+      <h2 style="margin:0 2px 10px;font-size:1.22rem;color:var(--primary);">🧮 實務營造速算工具（樓梯階數 × 魯班尺紅黑字）</h2>
+      <div class="tool-grid">
+        <div class="tool-card">
+          <h3>🪜 室內樓梯／戶外台階 階數吉凶速算</h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--muted);">室內依「生、老、病、死、苦」五字循環；戶外門階依「陽單陰雙」檢核。</p>
+          <div class="tool-input-row">
+            <label for="stairInput" style="font-weight:800;">輸入總階數：</label>
+            <input id="stairInput" type="number" min="1" max="99" value="17">
+            <span>階</span>
+            <button type="button" class="sev-chip" data-stair-preset="3">戶外3階</button>
+            <button type="button" class="sev-chip" data-stair-preset="5">戶外5階</button>
+            <button type="button" class="sev-chip" data-stair-preset="17">室內17階</button>
+          </div>
+          <div class="tool-result" id="stairResult"></div>
+        </div>
+
+        <div class="tool-card">
+          <h3>📏 魯班尺（文公尺）紅黑字速查</h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--muted);">陽宅專用 42.9 cm 循環：財・義・官・本為紅字大吉（適用大門、神桌、床與書桌）。</p>
+          <div class="tool-input-row">
+            <label for="lubanInput" style="font-weight:800;">輸入尺寸：</label>
+            <input id="lubanInput" type="number" min="1" max="600" step="0.5" value="90">
+            <span>公分</span>
+            <button type="button" class="sev-chip" data-luban-preset="90">門寬90</button>
+            <button type="button" class="sev-chip" data-luban-preset="108">門寬108</button>
+            <button type="button" class="sev-chip" data-luban-preset="210">門高210</button>
+          </div>
+          <div class="tool-result" id="lubanResult"></div>
+        </div>
+      </div>
+
+      <div class="pano-card">
+        <div class="pano-head">
+          <h2>🌱 台灣低矮耐命、不易長高的庭院草皮品種建議</h2>
+        </div>
+        <p style="margin:0 0 8px;font-size:0.93rem;color:var(--muted);">庭院明堂講究「青翠整潔、視野開朗」。以下 5 款皆為台灣實戰最耐命、貼地低矮免常割的優良草種與地被植物：</p>
+        <div class="lawn-grid" id="lawnGrid"></div>
+      </div>
+
       <div class="pano-card">
         <div class="pano-head">
           <h2>🧭 理想陽宅四象方位圖（左青龍・右白虎・前朱雀・後玄武）</h2>
@@ -1077,19 +1190,21 @@
       const ITEMS = window.FENGSHUI_ITEMS || [];
       const CATS = window.FENGSHUI_CATEGORIES || [];
       const CLASSICS = window.FENGSHUI_CLASSICS || [];
+      const LAWNS = window.FENGSHUI_LAWNS || [];
       const STORE_CHECK = 'pppchin10_checked_v2';
       const STORE_FAV = 'pppchin10_fav_v2';
       const STORE_FS = 'pppchin10_fs_v2';
 
       const AREA_NAMES = {
         road: '大馬路・彎道・車道水勢',
-        surround: '周邊大環境（醫院／廟宇／地勢）',
+        surround: '周邊大環境（醫院／廟宇／地勢／屋頂水塔）',
         exterior: '窗外室外形煞與陽台',
-        living: '客廳・整體格局與軟裝',
-        entry: '玄關・大門與樓梯動線',
+        yard: '庭院・戶外門階・池塘・滴水房與草皮樹種',
+        living: '客廳・財位・時鐘與軟裝',
+        entry: '玄關・大門尺寸與樓梯階數',
         bedroom: '臥室睡床與書房',
-        kitchen: '廚房爐灶與水火配置',
-        bath: '中央衛浴與馬桶'
+        kitchen: '廚房爐灶・水火與冰箱米缸',
+        bath: '中央衛浴與漏水壁癌'
       };
 
       const SEV_LABEL = {
@@ -1397,6 +1512,27 @@
             <p>${item.modernScience}</p>
           </div>
 
+          ${item.id === 'yard-lawn-guide' ? `
+          <div class="info-block">
+            <h3>🌱 台灣低矮耐命、免常割草皮品種速查表</h3>
+            <div class="lawn-grid">
+              ${LAWNS.map((l) => `
+                <div class="lawn-card">
+                  <span class="lawn-badge">${l.tag}</span>
+                  <h4>${l.name}</h4>
+                  <div class="lawn-specs">
+                    <strong>高度：</strong>${l.height}<br>
+                    <strong>日照：</strong>${l.sun}<br>
+                    <strong>耐踩：</strong>${l.footTraffic}<br>
+                    <strong>割草：</strong>${l.mowFreq}
+                  </div>
+                  <p style="margin:0;font-size:0.88rem;">${l.pros}</p>
+                  <p class="lawn-note">💡 留意：${l.note}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>` : ''}
+
           <div class="info-block">
             <h3>🛡️ 實用化解方式（現代裝修 × 傳統風水）</h3>
             <div class="remedy-cols">
@@ -1602,8 +1738,102 @@
       });
       $('printCheckBtn').addEventListener('click', () => window.print());
 
-      // 渲染典籍與四象圖
+      // 樓梯階數速算器（室內生老病死苦 ＋ 戶外陽單陰雙）
+      function calcStairs() {
+        const n = parseInt($('stairInput').value, 10);
+        const box = $('stairResult');
+        if (!n || n < 1) {
+          box.className = 'tool-result';
+          box.textContent = '請輸入 1 以上的正整數階數。';
+          return;
+        }
+        const cycle = [
+          { ch: '生', good: true, desc: '大吉（生生不息、興旺發達）' },
+          { ch: '老', good: true, desc: '吉（長壽安康、穩健綿長）' },
+          { ch: '病', good: false, desc: '忌（易多小病與疲勞）' },
+          { ch: '死', good: false, desc: '大忌（氣脈受阻、最應避開）' },
+          { ch: '苦', good: false, desc: '忌（奔波辛勞、事倍功半）' }
+        ];
+        const cur = cycle[(n - 1) % 5];
+        const isOdd = n % 2 === 1;
+        const nearGood = [];
+        for (let k = Math.max(1, n - 2); k <= n + 3; k++) {
+          if ((k - 1) % 5 <= 1) nearGood.push(k + '階(' + cycle[(k - 1) % 5].ch + ')');
+        }
+        const outdoorGood = isOdd && n !== 4;
+        const allGood = cur.good && outdoorGood;
+        box.className = 'tool-result ' + (cur.good ? 'is-good' : 'is-bad');
+        box.innerHTML = `
+          <div><strong>🏠 室內樓梯（生老病死苦）：</strong>第 <strong>${n}</strong> 階落「<strong>${cur.ch}</strong>」— ${cur.good ? '✅' : '❌'} ${cur.desc}</div>
+          <div style="margin-top:4px;"><strong>🌿 戶外門階（陽單陰雙）：</strong>${n} 階為${isOdd ? '單數（陽數 ✅ 吉，尤以 1・3・5 階最常見）' : '偶數（陰數 ⚠️ 門前戶外階建議改單數，尤忌 4 階）'}</div>
+          <div style="margin-top:4px;font-size:0.86rem;color:var(--muted);">💡 鄰近生老吉數參考：${nearGood.join('、')}${allGood ? '（此階數室內外皆吉！）' : ''}</div>
+        `;
+      }
+
+      // 魯班尺（文公尺）紅黑字換算器（1尺 = 42.9cm，分 8 大字 32 小格）
+      const LUBAN_WORDS = [
+        { name: '財', good: true, subs: ['財德', '寶庫', '六合', '迎福'] },
+        { name: '病', good: false, subs: ['退財', '公事', '牢執', '孤寡'] },
+        { name: '離', good: false, subs: ['長庫', '劫財', '官鬼', '失脫'] },
+        { name: '義', good: true, subs: ['添丁', '益利', '貴子', '大吉'] },
+        { name: '官', good: true, subs: ['順科', '橫財', '進益', '富貴'] },
+        { name: '劫', good: false, subs: ['死別', '退口', '離鄉', '財失'] },
+        { name: '害', good: false, subs: ['災至', '死絕', '病臨', '口舌'] },
+        { name: '本', good: true, subs: ['財至', '登科', '進寶', '興旺'] }
+      ];
+      function calcLuban() {
+        const cm = parseFloat($('lubanInput').value);
+        const box = $('lubanResult');
+        if (!cm || cm <= 0) {
+          box.className = 'tool-result';
+          box.textContent = '請輸入大於 0 的公分數。';
+          return;
+        }
+        const CYCLE = 42.9;
+        const pos = ((cm % CYCLE) + CYCLE) % CYCLE;
+        const wIdx = Math.min(7, Math.floor(pos / (CYCLE / 8)));
+        const subIdx = Math.min(3, Math.floor((pos - wIdx * (CYCLE / 8)) / (CYCLE / 32)));
+        const w = LUBAN_WORDS[wIdx];
+        const sub = w.subs[subIdx];
+        const base = Math.floor(cm / CYCLE) * CYCLE;
+        // 找最近的紅字大格區間建議
+        const goodZones = [0, 3, 4, 7].map((gi) => {
+          const s = (base + gi * (CYCLE / 8)).toFixed(1);
+          const e = (base + (gi + 1) * (CYCLE / 8)).toFixed(1);
+          return `${LUBAN_WORDS[gi].name}(${s}~${e}cm)`;
+        });
+        box.className = 'tool-result ' + (w.good ? 'is-good' : 'is-bad');
+        box.innerHTML = `
+          <div><strong>📏 ${cm} 公分落點：</strong><strong style="font-size:1.08rem;">${w.good ? '🔴 紅字大吉' : '⚫ 黑字避開'} — 【${w.name}・${sub}】</strong></div>
+          <div style="margin-top:4px;font-size:0.86rem;color:var(--muted);">💡 此尺段紅字吉區參考：${goodZones.join('、')}</div>
+        `;
+      }
+
+      $('stairInput').addEventListener('input', calcStairs);
+      document.querySelectorAll('[data-stair-preset]').forEach((b) => {
+        b.addEventListener('click', () => { $('stairInput').value = b.dataset.stairPreset; calcStairs(); });
+      });
+      $('lubanInput').addEventListener('input', calcLuban);
+      document.querySelectorAll('[data-luban-preset]').forEach((b) => {
+        b.addEventListener('click', () => { $('lubanInput').value = b.dataset.lubanPreset; calcLuban(); });
+      });
+
+      // 渲染典籍、草皮與四象圖
       function renderClassics() {
+        $('lawnGrid').innerHTML = LAWNS.map((l) => `
+          <article class="lawn-card">
+            <span class="lawn-badge">${l.tag}</span>
+            <h4>${l.name}</h4>
+            <div class="lawn-specs">
+              <strong>高度：</strong>${l.height}<br>
+              <strong>日照：</strong>${l.sun}<br>
+              <strong>耐踩：</strong>${l.footTraffic}<br>
+              <strong>割草頻率：</strong>${l.mowFreq}
+            </div>
+            <p style="margin:0;font-size:0.9rem;color:#273e35;">${l.pros}</p>
+            <p class="lawn-note">💡 留意：${l.note}</p>
+          </article>
+        `).join('');
         $('fourBeastsContainer').innerHTML = window.renderFourBeastsDiagram();
         $('classicGrid').innerHTML = CLASSICS.map((c) => `
           <article class="classic-card">
@@ -1613,6 +1843,8 @@
             <p style="margin:0;font-size:0.92rem;color:#3d5259;">${c.desc}</p>
           </article>
         `).join('');
+        calcStairs();
+        calcLuban();
       }
 
       // 初始化
