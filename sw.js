@@ -1,10 +1,10 @@
 const PREFIX = 'pppchin10-';
-const CACHE = 'pppchin10-v2.10';
+const CACHE = 'pppchin10-v3.0';
 const ASSETS = [
   './',
   './index.html',
-  './data.js?v=2.8',
-  './diagrams.js?v=2.8',
+  './data.js?v=3.0',
+  './diagrams.js?v=3.0',
   './manifest.webmanifest?v=3',
   './icon-192-v2.png',
   './icon-512-v2.png',
@@ -13,7 +13,12 @@ const ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
-  self.skipWaiting();
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (e) => {

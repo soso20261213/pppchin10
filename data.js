@@ -1199,3 +1199,90 @@ window.FENGSHUI_LAWNS = [
     note: '需較充足陽光，且生長季需偶爾修剪維持短密手感。'
   }
 ];
+
+
+// v3.0 擴充選填欄位：租屋友善、預算分級、DIY／專業施工與關聯禁忌（不更動既有 15 欄位）
+(function () {
+  const EXTRA_META = {
+    'macro-road-clash':          { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['macro-reverse-bow', 'outdoor-pole-tree', 'indoor-through-hall'] },
+    'macro-reverse-bow':         { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['macro-road-clash', 'macro-scissors', 'outdoor-viaduct'] },
+    'macro-scissors':            { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['macro-reverse-bow', 'macro-road-clash', 'indoor-missing-corner'] },
+    'macro-yin-yang-extreme':    { rentFriendly: true,  costTier: 'mid',  diyOrPro: 'both', relatedIds: ['outdoor-glare', 'indoor-light-inverted', 'macro-no-mingtang'] },
+    'macro-lone-peak':           { rentFriendly: false, costTier: 'mid',  diyOrPro: 'pro',  relatedIds: ['outdoor-sky-chop', 'macro-front-high-back-low', 'macro-no-mingtang'] },
+    'macro-front-high-back-low': { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['macro-no-mingtang', 'macro-lone-peak', 'indoor-light-inverted'] },
+    'macro-no-mingtang':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['macro-front-high-back-low', 'indoor-light-inverted', 'detail-wealth-corner'] },
+    'macro-cutting-water':       { rentFriendly: true,  costTier: 'mid',  diyOrPro: 'both', relatedIds: ['outdoor-viaduct', 'detail-water-leak', 'yard-drainage-slope'] },
+
+    'outdoor-sky-chop':          { rentFriendly: true,  costTier: 'mid',  diyOrPro: 'both', relatedIds: ['outdoor-wall-blade', 'macro-lone-peak', 'outdoor-sharp-corner'] },
+    'outdoor-wall-blade':        { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['outdoor-sky-chop', 'outdoor-sharp-corner', 'bed-no-backing'] },
+    'outdoor-centipede':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['outdoor-sharp-corner', 'outdoor-peeping', 'kitchen-balcony-clutter'] },
+    'outdoor-peeping':           { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['outdoor-glare', 'yard-window-forms', 'outdoor-centipede'] },
+    'outdoor-sharp-corner':      { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['outdoor-wall-blade', 'outdoor-glare', 'outdoor-centipede'] },
+    'outdoor-glare':             { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['outdoor-sharp-corner', 'outdoor-peeping', 'bed-mirror'] },
+    'outdoor-viaduct':           { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['macro-cutting-water', 'macro-reverse-bow', 'outdoor-sky-chop'] },
+    'outdoor-pole-tree':         { rentFriendly: false, costTier: 'mid',  diyOrPro: 'both', relatedIds: ['macro-road-clash', 'yard-trees-plants', 'indoor-through-hall'] },
+
+    'indoor-through-hall':       { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-three-sights', 'indoor-door-clash', 'detail-wealth-corner'] },
+    'indoor-three-sights':       { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-through-hall', 'detail-floor-mirror', 'kitchen-toilet-clash'] },
+    'indoor-beam-overhead':      { rentFriendly: true,  costTier: 'low',  diyOrPro: 'both', relatedIds: ['bed-beam-overhead', 'detail-desk-back-door', 'detail-loft-understair'] },
+    'indoor-door-clash':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['bed-door-clash', 'indoor-through-hall', 'indoor-stair-clash'] },
+    'indoor-center-toilet':      { rentFriendly: false, costTier: 'mid',  diyOrPro: 'pro',  relatedIds: ['kitchen-toilet-clash', 'kitchen-toilet-door-face', 'detail-water-leak'] },
+    'indoor-missing-corner':     { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['macro-scissors', 'detail-wealth-corner', 'indoor-light-inverted'] },
+    'indoor-stair-clash':        { rentFriendly: true,  costTier: 'low',  diyOrPro: 'both', relatedIds: ['yard-indoor-stairs', 'indoor-door-clash', 'indoor-through-hall'] },
+    'indoor-light-inverted':     { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['macro-no-mingtang', 'detail-clock-lighting', 'kitchen-balcony-clutter'] },
+
+    'bed-beam-overhead':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-beam-overhead', 'bed-chandelier-ac', 'bed-no-backing'] },
+    'bed-no-backing':            { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['bed-door-clash', 'bed-behind-stove-altar', 'bed-beam-overhead'] },
+    'bed-mirror':                { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['detail-floor-mirror', 'detail-mirror-clash', 'indoor-three-sights'] },
+    'bed-door-clash':            { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-door-clash', 'bed-no-backing', 'kitchen-toilet-door-face'] },
+    'bed-chandelier-ac':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'both', relatedIds: ['bed-beam-overhead', 'detail-clock-lighting', 'bed-no-backing'] },
+    'bed-behind-stove-altar':    { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['bed-no-backing', 'detail-altar-taboo', 'kitchen-stove-no-back'] },
+
+    'kitchen-water-fire':        { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['kitchen-stove-no-back', 'detail-fridge-ricebox', 'kitchen-toilet-clash'] },
+    'kitchen-stove-no-back':     { rentFriendly: true,  costTier: 'mid',  diyOrPro: 'both', relatedIds: ['kitchen-water-fire', 'indoor-three-sights', 'bed-behind-stove-altar'] },
+    'kitchen-toilet-clash':      { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-center-toilet', 'kitchen-toilet-door-face', 'kitchen-water-fire'] },
+    'kitchen-toilet-door-face':  { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['kitchen-toilet-clash', 'indoor-three-sights', 'bed-door-clash'] },
+    'kitchen-northwest-fire':    { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['kitchen-water-fire', 'kitchen-stove-no-back', 'detail-fridge-ricebox'] },
+    'kitchen-balcony-clutter':   { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-light-inverted', 'outdoor-centipede', 'detail-wealth-corner'] },
+
+    'detail-loft-understair':    { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-beam-overhead', 'yard-indoor-stairs', 'bed-beam-overhead'] },
+    'detail-desk-back-door':     { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['bed-door-clash', 'indoor-beam-overhead', 'detail-clock-lighting'] },
+    'detail-mirror-clash':       { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['detail-floor-mirror', 'bed-mirror', 'indoor-three-sights'] },
+    'detail-thorny-plants':      { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['yard-trees-plants', 'detail-wealth-corner', 'detail-fierce-art'] },
+    'detail-fierce-art':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['detail-thorny-plants', 'detail-clock-lighting', 'detail-altar-taboo'] },
+    'detail-altar-taboo':        { rentFriendly: true,  costTier: 'mid',  diyOrPro: 'both', relatedIds: ['bed-behind-stove-altar', 'indoor-beam-overhead', 'detail-wealth-corner'] },
+
+    'yard-indoor-stairs':        { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['yard-outdoor-steps', 'indoor-stair-clash', 'detail-loft-understair'] },
+    'yard-outdoor-steps':        { rentFriendly: false, costTier: 'mid',  diyOrPro: 'pro',  relatedIds: ['yard-indoor-stairs', 'yard-door-direction-size', 'yard-drainage-slope'] },
+    'yard-pond-location':        { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['yard-drainage-slope', 'yard-trees-plants', 'yard-lawn-guide'] },
+    'yard-trees-plants':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['outdoor-pole-tree', 'yard-lawn-guide', 'detail-thorny-plants'] },
+    'yard-drip-eaves':           { rentFriendly: false, costTier: 'mid',  diyOrPro: 'pro',  relatedIds: ['yard-drainage-slope', 'detail-water-leak', 'yard-roof-beams-watertank'] },
+    'yard-lawn-guide':           { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['yard-trees-plants', 'yard-pond-location', 'macro-no-mingtang'] },
+    'yard-drainage-slope':       { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['yard-drip-eaves', 'detail-water-leak', 'yard-outdoor-steps'] },
+    'yard-door-direction-size':  { rentFriendly: false, costTier: 'mid',  diyOrPro: 'pro',  relatedIds: ['yard-outer-door-count', 'yard-big-small-doors', 'yard-outdoor-steps'] },
+    'yard-roof-beams-watertank': { rentFriendly: false, costTier: 'mid',  diyOrPro: 'pro',  relatedIds: ['yard-drip-eaves', 'detail-water-leak', 'outdoor-sharp-corner'] },
+    'yard-garage-carport':       { rentFriendly: true,  costTier: 'low',  diyOrPro: 'both', relatedIds: ['yard-outer-door-count', 'yard-big-small-doors', 'yard-drainage-slope'] },
+    'yard-outer-door-count':     { rentFriendly: false, costTier: 'high', diyOrPro: 'pro',  relatedIds: ['yard-big-small-doors', 'yard-door-direction-size', 'indoor-through-hall'] },
+    'yard-window-forms':         { rentFriendly: false, costTier: 'mid',  diyOrPro: 'pro',  relatedIds: ['yard-twin-windows', 'outdoor-peeping', 'indoor-light-inverted'] },
+    'yard-big-small-doors':      { rentFriendly: false, costTier: 'mid',  diyOrPro: 'both', relatedIds: ['yard-outer-door-count', 'yard-door-direction-size', 'yard-garage-carport'] },
+    'yard-twin-windows':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['yard-window-forms', 'outdoor-glare', 'indoor-light-inverted'] },
+
+    'detail-wealth-corner':      { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-through-hall', 'detail-water-leak', 'detail-thorny-plants'] },
+    'detail-water-leak':         { rentFriendly: true,  costTier: 'low',  diyOrPro: 'both', relatedIds: ['yard-drainage-slope', 'yard-drip-eaves', 'indoor-center-toilet'] },
+    'detail-fridge-ricebox':     { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['kitchen-water-fire', 'kitchen-northwest-fire', 'detail-wealth-corner'] },
+    'detail-clock-lighting':     { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['indoor-light-inverted', 'bed-chandelier-ac', 'detail-desk-back-door'] },
+    'detail-floor-mirror':       { rentFriendly: true,  costTier: 'low',  diyOrPro: 'diy',  relatedIds: ['bed-mirror', 'detail-mirror-clash', 'indoor-three-sights'] }
+  };
+
+  if (Array.isArray(window.FENGSHUI_ITEMS)) {
+    window.FENGSHUI_ITEMS.forEach(function (it) {
+      var m = EXTRA_META[it.id];
+      if (m) {
+        it.rentFriendly = m.rentFriendly;
+        it.costTier = m.costTier;
+        it.diyOrPro = m.diyOrPro;
+        it.relatedIds = m.relatedIds;
+      }
+    });
+  }
+})();

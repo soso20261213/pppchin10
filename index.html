@@ -1233,6 +1233,82 @@
     .print-meta-bar {
       display: none;
     }
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #edf6f2;
+      color: #196446;
+      border: 1px solid #c5e3d6;
+    }
+    .meta-badge.cost-mid { background: #fef5e7; color: #9a570d; border-color: #f0d3a8; }
+    .meta-badge.cost-high { background: #fdeeee; color: #a92b2b; border-color: #efc7c7; }
+    .related-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .related-chip {
+      border: 1.5px solid var(--primary2);
+      background: #f0f7f9;
+      color: var(--primary);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .related-chip:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    .pwa-update-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(120%);
+      z-index: 2147483640;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f4c5c;
+      color: #fff;
+      padding: 10px 14px 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(11, 57, 70, 0.34);
+      border: 1.5px solid var(--gold);
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .pwa-update-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .pwa-update-toast button {
+      border: 0;
+      background: var(--gold);
+      color: #1b2f35;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pwa-update-toast .pwa-dismiss {
+      background: transparent;
+      color: rgba(255,255,255,0.75);
+      padding: 4px 6px;
+    }
 
     @media print {
       #xian-gate, #xian-gate-lock, header, nav.main-nav, .profile-bar, .score-btns, .check-toolbar, #checkListArea, .check-view-btn, .modal-backdrop, .zoom-backdrop, .no-print, #view-guide, #view-pano, #view-classics { display: none !important; }
@@ -1350,7 +1426,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v2.10</span></h1>
+      <h1>順風順水 <span class="ver">v3.0</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -1401,6 +1477,8 @@
                 <button type="button" class="sev-chip" data-sev="medium">🟠 中煞宜化解</button>
                 <button type="button" class="sev-chip" data-sev="low">🟡 輕煞留意</button>
                 <button type="button" class="sev-chip fav-chip" id="favFilterBtn">⭐ 只看收藏</button>
+                <button type="button" class="sev-chip" id="rentFilterBtn">🏠 租屋友善</button>
+                <button type="button" class="sev-chip" id="lowBudgetFilterBtn">💸 低預算／免動工</button>
               </div>
             </div>
           </div>
@@ -1601,8 +1679,14 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.8"></script>
-  <script src="diagrams.js?v=2.8"></script>
+  <div class="pwa-update-toast no-print" id="pwaUpdateToast" role="status" aria-live="polite">
+    <span>✨ 順風順水有新版本</span>
+    <button type="button" id="pwaUpdateBtn">點此更新</button>
+    <button type="button" class="pwa-dismiss" id="pwaDismissBtn" aria-label="稍後更新">✕</button>
+  </div>
+
+  <script src="data.js?v=3.0"></script>
+  <script src="diagrams.js?v=3.0"></script>
   <script>
     (function () {
       const ITEMS = window.FENGSHUI_ITEMS || [];
@@ -1745,6 +1829,8 @@
         cat: 'all',
         sev: 'all',
         favOnly: false,
+        rentOnly: false,
+        lowBudgetOnly: false,
         q: '',
         includeDeep: false,
         panoArea: null,
@@ -1865,6 +1951,8 @@
             <div class="card-alias">別名：${item.alias}</div>
             <p class="card-desc">${item.shortDesc}</p>
             <div class="impact-row">
+              ${item.rentFriendly ? '<span class="meta-badge">🏠 租屋友善</span>' : ''}
+              ${item.costTier === 'low' && item.diyOrPro !== 'pro' ? '<span class="meta-badge">💸 低預算免動工</span>' : ''}
               ${item.impacts.map((t) => `<span class="impact-pill">影響：${t}</span>`).join('')}
             </div>
             <div class="card-foot">
@@ -1948,6 +2036,8 @@
           if (state.cat !== 'all' && item.category !== state.cat) return false;
           if (state.sev !== 'all' && item.severity !== state.sev) return false;
           if (state.favOnly && !state.favs.has(item.id)) return false;
+          if (state.rentOnly && !item.rentFriendly) return false;
+          if (state.lowBudgetOnly && !(item.costTier === 'low' && item.diyOrPro !== 'pro')) return false;
           return true;
         });
 
@@ -2050,6 +2140,16 @@
         $('favFilterBtn').classList.toggle('on', state.favOnly);
         renderCards();
       });
+      $('rentFilterBtn').addEventListener('click', () => {
+        state.rentOnly = !state.rentOnly;
+        $('rentFilterBtn').classList.toggle('on', state.rentOnly);
+        renderCards();
+      });
+      $('lowBudgetFilterBtn').addEventListener('click', () => {
+        state.lowBudgetOnly = !state.lowBudgetOnly;
+        $('lowBudgetFilterBtn').classList.toggle('on', state.lowBudgetOnly);
+        renderCards();
+      });
 
       // 詳情彈窗
       function openModal(id) {
@@ -2073,9 +2173,16 @@
         const isChecked = state.checked.has(item.id);
         const isFav = state.favs.has(item.id);
 
+        const costLabel = item.costTier === 'low' ? '💸 低預算' : (item.costTier === 'mid' ? '💰 中預算' : (item.costTier === 'high' ? '🏗️ 高預算' : ''));
+        const diyLabel = item.diyOrPro === 'diy' ? '🛠️ 可自行 DIY' : (item.diyOrPro === 'both' ? '🛠️ DIY／專業皆可' : (item.diyOrPro === 'pro' ? '👷 建議專業施工' : ''));
+        const relatedItems = (item.relatedIds || []).map((rid) => ITEMS.find((x) => x.id === rid)).filter(Boolean);
+
         $('modalTags').innerHTML = `
           <span class="cat-tag" style="background:rgba(255,255,255,0.2);color:#fff;">${catName(item.category)}</span>
           <span class="sev-tag ${sev.cls}">${sev.text}</span>
+          ${item.rentFriendly ? '<span class="cat-tag" style="background:rgba(231,247,239,0.92);color:#145c3c;">🏠 租屋友善</span>' : ''}
+          ${costLabel ? `<span class="cat-tag" style="background:rgba(251,243,225,0.92);color:#7c4d12;">${costLabel}</span>` : ''}
+          ${diyLabel ? `<span class="cat-tag" style="background:rgba(255,255,255,0.88);color:#1b2f35;">${diyLabel}</span>` : ''}
         `;
         $('modalTitle').textContent = item.title;
         $('modalAlias').textContent = `別名：${item.alias} ｜ 影響層面：${item.impacts.join('・')}`;
@@ -2150,7 +2257,23 @@
               </div>
             </div>
           </div>
+
+          ${relatedItems.length ? `
+          <div class="info-block">
+            <h3>🔗 關聯禁忌（點擊直接跳轉對照）</h3>
+            <div class="related-list">
+              ${relatedItems.map((rel) => `<button type="button" class="related-chip" data-rel-id="${rel.id}">${rel.title} ➔</button>`).join('')}
+            </div>
+          </div>` : ''}
         `;
+
+        $('modalBody').querySelectorAll('[data-rel-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openModal(btn.dataset.relId);
+            const box = $('detailModal').querySelector('.modal-box');
+            if (box) box.scrollTop = 0;
+          });
+        });
 
         $('modalDiagramBox').addEventListener('click', () => {
           openZoom(item.id, state.modalRemedy);
@@ -2742,8 +2865,47 @@
       renderClassics();
 
       if ('serviceWorker' in navigator) {
+        let waitingWorker = null;
+        let refreshing = false;
+        const showUpdateToast = (worker) => {
+          waitingWorker = worker;
+          const toast = $('pwaUpdateToast');
+          if (toast) toast.classList.add('show');
+        };
+        if ($('pwaUpdateBtn')) {
+          $('pwaUpdateBtn').addEventListener('click', () => {
+            if (waitingWorker) {
+              waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+            } else {
+              window.location.reload();
+            }
+          });
+        }
+        if ($('pwaDismissBtn')) {
+          $('pwaDismissBtn').addEventListener('click', () => {
+            if ($('pwaUpdateToast')) $('pwaUpdateToast').classList.remove('show');
+          });
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              showUpdateToast(reg.waiting);
+            }
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showUpdateToast(newWorker);
+                }
+              });
+            });
+          }).catch(() => {});
         });
       }
     })();
