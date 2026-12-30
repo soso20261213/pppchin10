@@ -1102,14 +1102,158 @@
       .check-thumb { width: 92px; }
     }
 
+    /* 多物件健檢檔案列與篩選工具列 */
+    .profile-bar {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 76, 92, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .profile-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-select {
+      flex: 1 1 210px;
+      min-width: 180px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary2);
+      background: #fffdf8;
+      color: var(--ink);
+      font-size: 0.96rem;
+      font-weight: 800;
+      font-family: inherit;
+    }
+    .profile-btn {
+      border: 1.5px solid var(--line);
+      background: #fcfaf5;
+      color: var(--primary);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .profile-btn:hover { border-color: var(--primary2); background: #eaf4f7; }
+    .profile-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .profile-btn.danger { color: var(--high); border-color: #ebc5c5; background: #fff8f8; }
+    .profile-btn.danger:hover:not(:disabled) { background: var(--high-bg); border-color: var(--high); }
+    .profile-btn.accent { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .profile-btn.accent:hover { background: var(--primary2); }
+    .profile-note-input {
+      flex: 1 1 260px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .profile-note-input:focus { outline: none; border-color: var(--primary2); }
+    .profile-updated {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .backup-msg {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+    .backup-msg.err { color: var(--high); }
+    .import-confirm {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .import-confirm.show { display: flex; }
+    .score-risk-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .risk-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+    .check-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+    }
+    .check-toolbar-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .deduct-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f3ece0;
+      color: #7c4d12;
+      margin-left: 4px;
+    }
+    .print-meta-bar {
+      display: none;
+    }
+
     @media print {
-      header, nav.main-nav, .score-btns, .check-view-btn, .modal-backdrop { display: none !important; }
+      #xian-gate, #xian-gate-lock, header, nav.main-nav, .profile-bar, .score-btns, .check-toolbar, #checkListArea, .check-view-btn, .modal-backdrop, .zoom-backdrop, .no-print, #view-guide, #view-pano, #view-classics { display: none !important; }
+      #view-check { display: block !important; }
       body { background: #fff; color: #000; }
       main { padding: 0; max-width: 100%; }
-      .score-banner { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
-      .score-num { color: #000; }
-      .score-meta p { color: #333; }
-      .check-group { break-inside: avoid; }
+      .print-meta-bar {
+        display: block !important;
+        border-bottom: 2px solid #0f4c5c;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+      .print-meta-bar h2 { margin: 0 0 4px; font-size: 1.35rem; color: #0f4c5c; }
+      .print-meta-bar p { margin: 2px 0; font-size: 0.9rem; color: #333; }
+      .score-banner { background: #fff !important; color: #000 !important; border: 2px solid #0f4c5c; box-shadow: none; padding: 14px 16px; margin-bottom: 14px; }
+      .score-num { color: #0f4c5c !important; }
+      .score-meta h2, .score-meta p { color: #111 !important; }
+      .risk-stat-pill { background: #f3f3f3 !important; color: #111 !important; border: 1px solid #999 !important; }
+      .report-box { border: 1.5px solid #bbb; box-shadow: none; }
+      .report-row { break-inside: avoid; }
+      .check-thumb .mini-z { display: none !important; }
     }
   </style>
 </head>
@@ -1206,7 +1350,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v2.9</span></h1>
+      <h1>順風順水 <span class="ver">v2.10</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -1288,18 +1432,61 @@
 
     <!-- 分頁三：看房居家體檢 -->
     <section id="view-check" class="view">
+      <div class="profile-bar no-print" id="profileBar">
+        <div class="profile-row">
+          <label for="profileSelect" style="font-weight:800;color:var(--primary);white-space:nowrap;">🏠 健檢物件：</label>
+          <select id="profileSelect" class="profile-select" aria-label="切換健檢物件"></select>
+          <button type="button" class="profile-btn accent" id="btnProfileAdd">＋新增物件</button>
+          <button type="button" class="profile-btn" id="btnProfileRename">✏️ 改名</button>
+          <button type="button" class="profile-btn" id="btnProfileCopy">📋 複製</button>
+          <button type="button" class="profile-btn danger" id="btnProfileDel">🗑️ 刪除</button>
+        </div>
+        <div class="profile-row">
+          <label for="profileNote" style="font-weight:700;color:var(--muted);white-space:nowrap;">📝 備註：</label>
+          <input type="text" id="profileNote" class="profile-note-input" maxlength="120" placeholder="例：5樓・坐北朝南・2026/12/30 現場看屋">
+          <span class="profile-updated" id="profileUpdated">最後更新：—</span>
+        </div>
+        <div class="profile-row">
+          <button type="button" class="profile-btn" id="btnExportJson">⬇️ 匯出 JSON 備份</button>
+          <button type="button" class="profile-btn" id="btnImportJson">⬆️ 匯入 JSON 還原</button>
+          <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;">
+          <span class="backup-msg" id="backupMsg" role="status"></span>
+        </div>
+        <div class="import-confirm" id="importConfirmBar">
+          <span id="importConfirmText"></span>
+          <button type="button" class="profile-btn accent" id="btnImportMerge">合併匯入（保留現有）</button>
+          <button type="button" class="profile-btn danger" id="btnImportOverwrite">覆蓋全部物件</button>
+          <button type="button" class="profile-btn" id="btnImportCancel">取消</button>
+        </div>
+      </div>
+
+      <div class="print-meta-bar" id="printMetaBar">
+        <h2 id="printProfileName">順風順水｜房屋風水健檢報告</h2>
+        <p id="printProfileNote"></p>
+        <p id="printProfileTime"></p>
+      </div>
+
       <div class="score-banner">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
           <div class="score-num" id="scoreNum">100</div>
           <div class="score-meta">
             <h2 id="scoreGrade">順風順水・格局優良</h2>
             <p id="scoreDesc">勾選看房現場或自家遇到的狀況，系統將自動計算分數並整理專屬化解建議清單。</p>
+            <div class="score-risk-stats" id="scoreRiskStats"></div>
           </div>
         </div>
         <div class="score-btns">
-          <button type="button" class="btn-light" id="resetCheckBtn">↺ 清空重測</button>
-          <button type="button" class="btn-gold" id="printCheckBtn">🖨️ 列印體檢報告</button>
+          <button type="button" class="btn-light" id="resetCheckBtn">↺ 清空此物件</button>
+          <button type="button" class="btn-gold" id="printCheckBtn">🖨️ 列印 / 匯出 PDF</button>
         </div>
+      </div>
+
+      <div class="check-toolbar no-print">
+        <div class="check-toolbar-btns">
+          <button type="button" class="sev-chip" id="filterHighOnlyBtn">🔴 只看高風險未改善</button>
+          <button type="button" class="sev-chip" id="sortWeightBtn">📊 依扣分權重排序</button>
+        </div>
+        <span id="checkFilterHint" style="font-size:0.84rem;color:var(--muted);"></span>
       </div>
 
       <div id="checkReportArea"></div>
@@ -1423,8 +1610,10 @@
       const CLASSICS = window.FENGSHUI_CLASSICS || [];
       const LAWNS = window.FENGSHUI_LAWNS || [];
       const STORE_CHECK = 'pppchin10_checked_v2';
+      const STORE_PROFILES = 'pppchin10_profiles_v3';
       const STORE_FAV = 'pppchin10_fav_v2';
       const STORE_FS = 'pppchin10_fs_v2';
+      const VALID_ITEM_IDS = new Set(ITEMS.map((x) => x.id));
 
       const AREA_NAMES = {
         road: '大馬路・彎道・車道水勢',
@@ -1452,6 +1641,105 @@
         try { localStorage.setItem(key, JSON.stringify([...set])); } catch {}
       }
 
+      function nowIso() {
+        return new Date().toISOString();
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '—';
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function makeProfileId() {
+        return 'prof_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function sanitizeChecked(arr) {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        const seen = new Set();
+        arr.forEach((id) => {
+          if (typeof id === 'string' && VALID_ITEM_IDS.has(id) && !seen.has(id)) {
+            seen.add(id);
+            out.push(id);
+          }
+        });
+        return out;
+      }
+
+      function loadProfilesData() {
+        try {
+          const raw = localStorage.getItem(STORE_PROFILES);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+              const profiles = parsed.profiles
+                .filter((p) => p && typeof p.name === 'string' && p.name.trim())
+                .map((p) => ({
+                  id: typeof p.id === 'string' && p.id ? p.id : makeProfileId(),
+                  name: p.name.trim().slice(0, 40),
+                  checked: sanitizeChecked(p.checked),
+                  note: typeof p.note === 'string' ? p.note.slice(0, 120) : '',
+                  updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : nowIso()
+                }));
+              if (profiles.length > 0) {
+                const activeId = profiles.some((p) => p.id === parsed.activeId) ? parsed.activeId : profiles[0].id;
+                return { version: 3, activeId, profiles };
+              }
+            }
+          }
+        } catch {}
+        // 向下相容遷移：首次開啟自動將 pppchin10_checked_v2 轉入預設物件「我的住所」
+        const legacyChecked = sanitizeChecked([...loadSet(STORE_CHECK)]);
+        const defId = 'prof_default';
+        const migrated = {
+          version: 3,
+          activeId: defId,
+          profiles: [{
+            id: defId,
+            name: '我的住所',
+            checked: legacyChecked,
+            note: '',
+            updatedAt: nowIso()
+          }]
+        };
+        try { localStorage.setItem(STORE_PROFILES, JSON.stringify(migrated)); } catch {}
+        return migrated;
+      }
+
+      const profilesData = loadProfilesData();
+
+      function getActiveProfile() {
+        return profilesData.profiles.find((p) => p.id === profilesData.activeId) || profilesData.profiles[0];
+      }
+
+      function saveProfilesData() {
+        const active = getActiveProfile();
+        if (active) {
+          active.checked = sanitizeChecked([...state.checked]);
+          saveSet(STORE_CHECK, state.checked);
+        }
+        try { localStorage.setItem(STORE_PROFILES, JSON.stringify(profilesData)); } catch {}
+      }
+
+      function syncStateCheckedFromActive() {
+        const active = getActiveProfile();
+        state.checked = new Set(active ? sanitizeChecked(active.checked) : []);
+        saveSet(STORE_CHECK, state.checked);
+      }
+
+      function calcProfileScore(checkedArr) {
+        let s = 100;
+        sanitizeChecked(checkedArr).forEach((id) => {
+          const it = ITEMS.find((x) => x.id === id);
+          if (it) s -= (SEV_LABEL[it.severity]?.deduct || 5);
+        });
+        return Math.max(0, s);
+      }
+
       const state = {
         tab: 'guide',
         cat: 'all',
@@ -1460,13 +1748,24 @@
         q: '',
         includeDeep: false,
         panoArea: null,
-        checked: loadSet(STORE_CHECK),
+        checked: new Set(getActiveProfile().checked),
         favs: loadSet(STORE_FAV),
+        checkHighOnly: false,
+        checkSortWeight: false,
+        pendingImport: null,
         modalId: null,
         modalRemedy: false,
         zoomId: null,
         zoomRemedy: false
       };
+
+      function toggleCheckedItem(id) {
+        if (state.checked.has(id)) state.checked.delete(id);
+        else state.checked.add(id);
+        const active = getActiveProfile();
+        if (active) active.updatedAt = nowIso();
+        saveProfilesData();
+      }
 
       const $ = (id) => document.getElementById(id);
 
@@ -1865,9 +2164,7 @@
           renderModalContent(item);
         });
         $('btnToggleCheck').addEventListener('click', () => {
-          if (state.checked.has(item.id)) state.checked.delete(item.id);
-          else state.checked.add(item.id);
-          saveSet(STORE_CHECK, state.checked);
+          toggleCheckedItem(item.id);
           renderModalContent(item);
           renderCards();
           if (state.tab === 'pano') renderPanorama();
@@ -1922,40 +2219,312 @@
         renderPanorama();
       });
 
+      // 顯示備份／還原提示訊息
+      function setBackupMsg(msg, isErr) {
+        const el = $('backupMsg');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = 'backup-msg' + (isErr ? ' err' : '');
+      }
+
+      function renderProfileBar() {
+        const active = getActiveProfile();
+        const sel = $('profileSelect');
+        if (sel) {
+          sel.innerHTML = profilesData.profiles.map((p) => {
+            const sc = calcProfileScore(p.checked);
+            const cnt = (p.checked || []).length;
+            return `<option value="${p.id}" ${p.id === active.id ? 'selected' : ''}>${p.name}（${sc}分・${cnt}項）</option>`;
+          }).join('');
+        }
+        const noteEl = $('profileNote');
+        if (noteEl && noteEl.value !== (active.note || '')) {
+          noteEl.value = active.note || '';
+        }
+        if ($('profileUpdated')) {
+          $('profileUpdated').textContent = `最後更新：${formatDateTime(active.updatedAt)}`;
+        }
+        if ($('btnProfileDel')) {
+          $('btnProfileDel').disabled = profilesData.profiles.length <= 1;
+        }
+        // 同步列印抬頭資訊
+        if ($('printProfileName')) {
+          $('printProfileName').textContent = `順風順水｜「${active.name}」房屋風水健檢報告`;
+        }
+        if ($('printProfileNote')) {
+          $('printProfileNote').textContent = active.note ? `物件備註：${active.note}` : '物件備註：（無）';
+        }
+        if ($('printProfileTime')) {
+          $('printProfileTime').textContent = `最後更新：${formatDateTime(active.updatedAt)} ｜ 列印時間：${formatDateTime(nowIso())}`;
+        }
+      }
+
+      // 物件切換與管理事件
+      $('profileSelect').addEventListener('change', (e) => {
+        profilesData.activeId = e.target.value;
+        syncStateCheckedFromActive();
+        saveProfilesData();
+        setBackupMsg('');
+        renderCheckup();
+        renderCards();
+      });
+
+      $('btnProfileAdd').addEventListener('click', () => {
+        const name = prompt('請輸入新健檢物件名稱（例：板橋A案、新店透天）：', `看屋物件 ${profilesData.profiles.length + 1}`);
+        if (!name || !name.trim()) return;
+        const p = { id: makeProfileId(), name: name.trim().slice(0, 40), checked: [], note: '', updatedAt: nowIso() };
+        profilesData.profiles.push(p);
+        profilesData.activeId = p.id;
+        syncStateCheckedFromActive();
+        saveProfilesData();
+        setBackupMsg(`已新增物件「${p.name}」`);
+        renderCheckup();
+        renderCards();
+      });
+
+      $('btnProfileRename').addEventListener('click', () => {
+        const active = getActiveProfile();
+        const name = prompt('請輸入新的物件名稱：', active.name);
+        if (!name || !name.trim()) return;
+        active.name = name.trim().slice(0, 40);
+        active.updatedAt = nowIso();
+        saveProfilesData();
+        setBackupMsg(`已改名為「${active.name}」`);
+        renderCheckup();
+      });
+
+      $('btnProfileCopy').addEventListener('click', () => {
+        const active = getActiveProfile();
+        const copyName = `${active.name}（副本）`.slice(0, 40);
+        const p = {
+          id: makeProfileId(),
+          name: copyName,
+          checked: [...active.checked],
+          note: active.note || '',
+          updatedAt: nowIso()
+        };
+        profilesData.profiles.push(p);
+        profilesData.activeId = p.id;
+        syncStateCheckedFromActive();
+        saveProfilesData();
+        setBackupMsg(`已複製為「${p.name}」`);
+        renderCheckup();
+        renderCards();
+      });
+
+      $('btnProfileDel').addEventListener('click', () => {
+        if (profilesData.profiles.length <= 1) {
+          alert('至少需保留 1 筆健檢物件。');
+          return;
+        }
+        const active = getActiveProfile();
+        if (!confirm(`確定要刪除物件「${active.name}」及其所有勾選紀錄嗎？`)) return;
+        profilesData.profiles = profilesData.profiles.filter((p) => p.id !== active.id);
+        profilesData.activeId = profilesData.profiles[0].id;
+        syncStateCheckedFromActive();
+        saveProfilesData();
+        setBackupMsg(`已刪除物件「${active.name}」`);
+        renderCheckup();
+        renderCards();
+      });
+
+      $('profileNote').addEventListener('input', (e) => {
+        const active = getActiveProfile();
+        active.note = e.target.value.slice(0, 120);
+        active.updatedAt = nowIso();
+        saveProfilesData();
+        if ($('profileUpdated')) $('profileUpdated').textContent = `最後更新：${formatDateTime(active.updatedAt)}`;
+        if ($('printProfileNote')) $('printProfileNote').textContent = active.note ? `物件備註：${active.note}` : '物件備註：（無）';
+      });
+
+      // 匯出 JSON 備份
+      $('btnExportJson').addEventListener('click', () => {
+        saveProfilesData();
+        const payload = {
+          app: 'pppchin10',
+          version: 3,
+          exportedAt: nowIso(),
+          activeId: profilesData.activeId,
+          profiles: profilesData.profiles,
+          favs: [...state.favs],
+          fontSize: localStorage.getItem(STORE_FS) || 'md'
+        };
+        const d = new Date();
+        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `順風順水_健檢備份_${ymd}.json`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        setBackupMsg(`✅ 已匯出 ${profilesData.profiles.length} 筆物件備份檔`);
+      });
+
+      // 匯入 JSON 還原（格式驗證 ＋ 合併／覆蓋確認）
+      function validateImportPayload(obj) {
+        if (!obj || typeof obj !== 'object') return { ok: false, err: '檔案不是有效的 JSON 物件' };
+        if (!Array.isArray(obj.profiles) || obj.profiles.length === 0) {
+          return { ok: false, err: '備份檔缺少有效的 profiles 物件陣列' };
+        }
+        const cleaned = [];
+        for (const p of obj.profiles) {
+          if (!p || typeof p.name !== 'string' || !p.name.trim() || !Array.isArray(p.checked)) {
+            return { ok: false, err: '部分物件格式錯誤（缺少名稱或 checked 陣列）' };
+          }
+          cleaned.push({
+            id: typeof p.id === 'string' && p.id ? p.id : makeProfileId(),
+            name: p.name.trim().slice(0, 40),
+            checked: sanitizeChecked(p.checked),
+            note: typeof p.note === 'string' ? p.note.slice(0, 120) : '',
+            updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : nowIso()
+          });
+        }
+        const favs = Array.isArray(obj.favs) ? sanitizeChecked(obj.favs) : null;
+        return { ok: true, profiles: cleaned, favs, activeId: obj.activeId };
+      }
+
+      $('btnImportJson').addEventListener('click', () => {
+        $('importJsonFile').value = '';
+        $('importJsonFile').click();
+      });
+
+      $('importJsonFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const res = validateImportPayload(parsed);
+            if (!res.ok) {
+              setBackupMsg(`❌ 匯入失敗：${res.err}`, true);
+              $('importConfirmBar').classList.remove('show');
+              return;
+            }
+            state.pendingImport = res;
+            $('importConfirmText').textContent = `讀取到 ${res.profiles.length} 筆物件（${res.favs ? `含 ${res.favs.length} 則收藏` : '無收藏欄位'}），請選擇匯入方式：`;
+            $('importConfirmBar').classList.add('show');
+            setBackupMsg('');
+          } catch {
+            setBackupMsg('❌ 匯入失敗：JSON 語法解析錯誤', true);
+            $('importConfirmBar').classList.remove('show');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      $('btnImportMerge').addEventListener('click', () => {
+        const imp = state.pendingImport;
+        if (!imp) return;
+        const existingIds = new Set(profilesData.profiles.map((p) => p.id));
+        imp.profiles.forEach((p) => {
+          const copy = { ...p, id: existingIds.has(p.id) ? makeProfileId() : p.id };
+          existingIds.add(copy.id);
+          profilesData.profiles.push(copy);
+        });
+        if (imp.favs) {
+          imp.favs.forEach((id) => state.favs.add(id));
+          saveSet(STORE_FAV, state.favs);
+        }
+        saveProfilesData();
+        state.pendingImport = null;
+        $('importConfirmBar').classList.remove('show');
+        setBackupMsg(`✅ 已合併匯入 ${imp.profiles.length} 筆物件`);
+        renderCheckup();
+        renderCards();
+      });
+
+      $('btnImportOverwrite').addEventListener('click', () => {
+        const imp = state.pendingImport;
+        if (!imp) return;
+        profilesData.profiles = imp.profiles;
+        profilesData.activeId = imp.profiles.some((p) => p.id === imp.activeId) ? imp.activeId : imp.profiles[0].id;
+        syncStateCheckedFromActive();
+        if (imp.favs) {
+          state.favs = new Set(imp.favs);
+          saveSet(STORE_FAV, state.favs);
+        }
+        saveProfilesData();
+        state.pendingImport = null;
+        $('importConfirmBar').classList.remove('show');
+        setBackupMsg(`✅ 已覆蓋還原為 ${imp.profiles.length} 筆物件`);
+        renderCheckup();
+        renderCards();
+      });
+
+      $('btnImportCancel').addEventListener('click', () => {
+        state.pendingImport = null;
+        $('importConfirmBar').classList.remove('show');
+      });
+
+      // 高風險快速篩選與扣分權重排序
+      $('filterHighOnlyBtn').addEventListener('click', () => {
+        state.checkHighOnly = !state.checkHighOnly;
+        $('filterHighOnlyBtn').classList.toggle('on', state.checkHighOnly);
+        renderCheckup();
+      });
+      $('sortWeightBtn').addEventListener('click', () => {
+        state.checkSortWeight = !state.checkSortWeight;
+        $('sortWeightBtn').classList.toggle('on', state.checkSortWeight);
+        renderCheckup();
+      });
+
       // 看房／居家風水體檢表
       function renderCheckup() {
+        renderProfileBar();
+        const active = getActiveProfile();
         let score = 100;
         const checkedItems = ITEMS.filter((x) => state.checked.has(x.id));
-        checkedItems.forEach((x) => { score -= (SEV_LABEL[x.severity]?.deduct || 5); });
+        const counts = { high: 0, medium: 0, low: 0 };
+        checkedItems.forEach((x) => {
+          score -= (SEV_LABEL[x.severity]?.deduct || 5);
+          if (counts[x.severity] !== undefined) counts[x.severity]++;
+        });
         score = Math.max(0, score);
 
         $('scoreNum').textContent = score;
         $('navChecked').textContent = checkedItems.length;
+        $('scoreRiskStats').innerHTML = `
+          <span class="risk-stat-pill">🔴 高風險 ${counts.high} 項</span>
+          <span class="risk-stat-pill">🟠 中風險 ${counts.medium} 項</span>
+          <span class="risk-stat-pill">🟡 低風險 ${counts.low} 項</span>
+        `;
 
         let grade = '順風順水・格局優良';
         let desc = '目前沒有勾選明顯禁忌，保持室內明亮通風、整潔有序，就是極佳的好宅氣場！';
         if (checkedItems.length === 0) {
           grade = '順風順水・格局優良';
-          desc = '目前沒有勾選明顯禁忌，勾選看房現場或自家遇到的狀況後，系統會自動計算分數並整理專屬化解清單。';
+          desc = `「${active.name}」目前沒有勾選明顯禁忌，勾選看房現場或自家遇到的狀況後，系統會自動計算分數並整理專屬化解清單。`;
         } else if (score >= 85) {
           grade = '整體良好・微調即圓滿';
-          desc = `已勾選 ${checkedItems.length} 項輕微留意點，透過簡單的窗簾、綠植或家具調整即可化解。`;
+          desc = `「${active.name}」已勾選 ${checkedItems.length} 項輕微留意點，透過簡單的窗簾、綠植或家具調整即可化解。`;
         } else if (score >= 65) {
           grade = '中等格局・建議優先化解';
-          desc = `已勾選 ${checkedItems.length} 項風水禁忌，建議參考下方專屬化解清單逐項改善。`;
+          desc = `「${active.name}」已勾選 ${checkedItems.length} 項風水禁忌，建議參考下方專屬化解清單逐項改善。`;
         } else {
           grade = '形煞較多・看房建議審慎評估';
-          desc = `已勾選 ${checkedItems.length} 項（含多項重煞）。若是看房階段建議多比較；若為現居處，請優先處理紅色重煞項目。`;
+          desc = `「${active.name}」已勾選 ${checkedItems.length} 項（含 ${counts.high} 項高風險重煞）。若是看房階段建議多比較；若為現居處，請優先處理紅色重煞項目。`;
         }
         $('scoreGrade').textContent = grade;
         $('scoreDesc').textContent = desc;
 
+        $('checkFilterHint').textContent =
+          (state.checkHighOnly ? '僅顯示高風險重煞（−12分）' : '顯示全部風險等級') +
+          (state.checkSortWeight ? '・已依扣分權重排序' : '');
+
+        const order = { high: 1, medium: 2, low: 3 };
         const reportEl = $('checkReportArea');
-        if (checkedItems.length > 0) {
-          const order = { high: 1, medium: 2, low: 3 };
-          const sorted = [...checkedItems].sort((a, b) => order[a.severity] - order[b.severity]);
+        const reportSource = state.checkHighOnly ? checkedItems.filter((x) => x.severity === 'high') : checkedItems;
+        if (reportSource.length > 0) {
+          const sorted = [...reportSource].sort((a, b) => {
+            if (state.checkSortWeight) {
+              return (SEV_LABEL[b.severity].deduct - SEV_LABEL[a.severity].deduct) || a.title.localeCompare(b.title, 'zh-Hant');
+            }
+            return order[a.severity] - order[b.severity];
+          });
           reportEl.innerHTML = `<div class="report-box">
-            <h3>🛡️ 您的專屬優先化解清單（依嚴重度排序，共 ${sorted.length} 項）</h3>
+            <h3>🛡️ 「${active.name}」專屬優先改善清單（${state.checkHighOnly ? '僅高風險，' : ''}共 ${sorted.length} 項）</h3>
             ${sorted.map((it) => {
               const sev = SEV_LABEL[it.severity];
               return `<div class="report-row" style="display:flex;gap:12px;align-items:flex-start;">
@@ -1965,7 +2534,7 @@
                 </div>
                 <div style="flex:1;min-width:0;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                    <strong>${it.title} <span class="sev-tag ${sev.cls}">${sev.text}</span></strong>
+                    <strong>${it.title} <span class="sev-tag ${sev.cls}">${sev.text}</span><span class="deduct-pill">−${sev.deduct}分</span></strong>
                     <button type="button" class="check-view-btn" data-open="${it.id}">典故與詳情</button>
                   </div>
                   <div style="font-size:0.93rem;color:#145c3c;">✅ 建議解法：${it.remedyNote}</div>
@@ -1980,40 +2549,52 @@
           reportEl.querySelectorAll('[data-zoom]').forEach((z) => {
             z.addEventListener('click', () => openZoom(z.dataset.zoom, true));
           });
+        } else if (checkedItems.length > 0 && state.checkHighOnly) {
+          reportEl.innerHTML = `<div class="report-box"><h3>🛡️ 「${active.name}」目前沒有勾選高風險重煞項目（已勾選的 ${checkedItems.length} 項皆為中／低風險）</h3></div>`;
         } else {
-          reportEl.innerHTML = '';
+          reportEl.innerHTML = `<div class="report-box" style="display:none;" id="emptyPrintNote"></div>`;
         }
 
-        const groups = CATS.filter((c) => c.id !== 'all');
-        $('checkListArea').innerHTML = groups.map((c) => {
-          const items = ITEMS.filter((x) => x.category === c.id);
-          return `<div class="check-group">
-            <h3>${c.icon} ${c.name}（${items.length} 項）</h3>
-            ${items.map((it) => {
-              const on = state.checked.has(it.id);
-              const sev = SEV_LABEL[it.severity];
-              return `<label class="check-item ${on ? 'checked' : ''}">
-                <input type="checkbox" data-cid="${it.id}" ${on ? 'checked' : ''}>
-                <div class="check-thumb" data-zoom="${it.id}" title="點擊放大圖解">
-                  ${window.renderFengshuiDiagram(it.id, false)}
-                  <span class="mini-z">🔍</span>
-                </div>
-                <div class="check-info">
-                  <strong>${it.title}</strong> <span class="sev-tag ${sev.cls}">${sev.text}</span>
-                  <span class="c-sub">${it.shortDesc}</span>
-                </div>
-                <button type="button" class="check-view-btn" data-open="${it.id}">典故</button>
-              </label>`;
-            }).join('')}
+        const renderCheckRow = (it) => {
+          const on = state.checked.has(it.id);
+          const sev = SEV_LABEL[it.severity];
+          return `<label class="check-item ${on ? 'checked' : ''}">
+            <input type="checkbox" data-cid="${it.id}" ${on ? 'checked' : ''}>
+            <div class="check-thumb" data-zoom="${it.id}" title="點擊放大圖解">
+              ${window.renderFengshuiDiagram(it.id, false)}
+              <span class="mini-z">🔍</span>
+            </div>
+            <div class="check-info">
+              <strong>${it.title}</strong> <span class="sev-tag ${sev.cls}">${sev.text}</span><span class="deduct-pill">−${sev.deduct}分</span>
+              <span class="c-sub">${it.shortDesc}</span>
+            </div>
+            <button type="button" class="check-view-btn" data-open="${it.id}">典故</button>
+          </label>`;
+        };
+
+        if (state.checkSortWeight) {
+          let list = state.checkHighOnly ? ITEMS.filter((x) => x.severity === 'high') : [...ITEMS];
+          list.sort((a, b) => (SEV_LABEL[b.severity].deduct - SEV_LABEL[a.severity].deduct) || (state.checked.has(b.id) - state.checked.has(a.id)));
+          $('checkListArea').innerHTML = `<div class="check-group">
+            <h3>📊 依扣分權重排序（${state.checkHighOnly ? '僅高風險，' : ''}共 ${list.length} 項）</h3>
+            ${list.map(renderCheckRow).join('')}
           </div>`;
-        }).join('');
+        } else {
+          const groups = CATS.filter((c) => c.id !== 'all');
+          $('checkListArea').innerHTML = groups.map((c) => {
+            let items = ITEMS.filter((x) => x.category === c.id);
+            if (state.checkHighOnly) items = items.filter((x) => x.severity === 'high');
+            if (!items.length) return '';
+            return `<div class="check-group">
+              <h3>${c.icon} ${c.name}（${items.length} 項）</h3>
+              ${items.map(renderCheckRow).join('')}
+            </div>`;
+          }).join('');
+        }
 
         $('checkListArea').querySelectorAll('input[data-cid]').forEach((chk) => {
           chk.addEventListener('change', () => {
-            const id = chk.dataset.cid;
-            if (chk.checked) state.checked.add(id);
-            else state.checked.delete(id);
-            saveSet(STORE_CHECK, state.checked);
+            toggleCheckedItem(chk.dataset.cid);
             renderCheckup();
             renderCards();
           });
@@ -2036,9 +2617,11 @@
 
       $('resetCheckBtn').addEventListener('click', () => {
         if (state.checked.size === 0) return;
-        if (!confirm('確定要清空所有已勾選的體檢項目嗎？')) return;
+        const active = getActiveProfile();
+        if (!confirm(`確定要清空物件「${active.name}」的所有已勾選項目嗎？`)) return;
         state.checked.clear();
-        saveSet(STORE_CHECK, state.checked);
+        active.updatedAt = nowIso();
+        saveProfilesData();
         renderCheckup();
         renderCards();
       });
