@@ -1412,31 +1412,41 @@
     </svg>`;
   };
 
-  // 四象方位吉格視覺圖（左青龍・右白虎・前朱雀・後玄武）
-  window.renderFourBeastsDiagram = function () {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="左青龍右白虎前朱雀後玄武理想方位圖">
+  // 四象方位吉格視覺圖（左青龍・右白虎・前朱雀・後玄武；支援動態坐向標註）
+  window.renderFourBeastsDiagram = function (info) {
+    const f = info || {
+      label: '坐北朝南',
+      gua: '坎宅',
+      deg: 180,
+      back: '北',
+      front: '南',
+      left: '東',
+      right: '西'
+    };
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="${f.label}四象方位圖">
       <rect width="600" height="320" rx="14" fill="#f4f8f6"/>
       <!-- 後玄武（靠山） -->
-      <path d="M160,92 Q230,20 300,56 Q370,18 440,92 Z" fill="#6b8f7f" opacity="0.88"/>
-      ${txt(300, 62, '後・玄武（靠山宜高厚穩固）', 13, '#ffffff')}
+      <path d="M110,94 Q210,16 300,50 Q390,16 490,94 Z" fill="#5b7f6f" opacity="0.92"/>
+      ${txt(300, 74, `後・玄武【${f.back}方】（靠山宜高厚穩固）`, 12.5, '#ffffff')}
       <!-- 左青龍（坐屋向門之左側） -->
       <rect x="34" y="102" width="142" height="114" rx="12" fill="#d9f0e4" stroke="#1f8758" stroke-width="2"/>
-      ${txt(105, 146, '左・青龍（吉動方）', 13, '#146641')}
-      ${txt(105, 168, '宜略高、宜動、宜活絡', 11, '#2c6e50', 'middle', 500)}
-      ${txt(105, 188, '代表貴人、事業與生機', 11, '#2c6e50', 'middle', 500)}
+      ${txt(105, 140, `左・青龍【${f.left}方】`, 13, '#146641')}
+      ${txt(105, 162, '吉動方・宜略高活絡', 11, '#2c6e50', 'middle', 500)}
+      ${txt(105, 182, '代表貴人、事業與生機', 11, '#2c6e50', 'middle', 500)}
       <!-- 右白虎 -->
       <rect x="424" y="102" width="142" height="114" rx="12" fill="#f7efe3" stroke="#b58342" stroke-width="2"/>
-      ${txt(495, 146, '右・白虎（靜守方）', 13, '#8a5d22')}
-      ${txt(495, 168, '宜略低、宜靜、忌逼壓', 11, '#8c6b3f', 'middle', 500)}
-      ${txt(495, 188, '「寧可青龍高萬丈，', 10.5, '#8c6b3f', 'middle', 500)}
-      ${txt(495, 204, '莫教白虎抬頭望」', 10.5, '#8c6b3f', 'middle', 500)}
+      ${txt(495, 140, `右・白虎【${f.right}方】`, 13, '#8a5d22')}
+      ${txt(495, 162, '靜守方・宜略低忌逼壓', 11, '#8c6b3f', 'middle', 500)}
+      ${txt(495, 182, '「寧可青龍高萬丈，', 10.5, '#8c6b3f', 'middle', 500)}
+      ${txt(495, 198, '莫教白虎抬頭望」', 10.5, '#8c6b3f', 'middle', 500)}
       <!-- 中央自家明堂 -->
-      <rect x="218" y="114" width="164" height="90" rx="10" fill="#ffffff" stroke="#0f4c5c" stroke-width="3"/>
-      ${txt(300, 152, '🏠 屋宅主體', 14, '#0f4c5c')}
-      ${txt(300, 174, '坐北朝南・方向以屋內望門為準', 10.5, C.muted, 'middle', 500)}
+      <rect x="212" y="112" width="176" height="94" rx="10" fill="#ffffff" stroke="#0f4c5c" stroke-width="3"/>
+      ${txt(300, 142, `🏠 ${f.label}（${f.gua}）`, 13.5, '#0f4c5c')}
+      ${txt(300, 164, `面向大門朝向約 ${f.deg}°`, 11.5, '#19687a', 'middle', 700)}
+      ${txt(300, 186, '方向以屋內望向大門為準', 10.5, C.muted, 'middle', 500)}
       <!-- 前朱雀（明堂） -->
-      <rect x="130" y="232" width="340" height="68" rx="12" fill="#e2f2f7" stroke="#2c7fa1" stroke-width="2"/>
-      ${txt(300, 260, '前・朱雀明堂（屋前宜寬闊明亮、忌高牆逼壓）', 13, '#1b5f7a')}
+      <rect x="120" y="232" width="360" height="68" rx="12" fill="#e2f2f7" stroke="#2c7fa1" stroke-width="2"/>
+      ${txt(300, 260, `前・朱雀明堂【${f.front}方】（宜寬闊明亮・忌高牆逼壓）`, 12.8, '#1b5f7a')}
       ${txt(300, 282, '若有平緩玉帶水或寬闊公園綠地，最利納氣聚財', 11, '#396f85', 'middle', 500)}
     </svg>`;
   };

@@ -1426,7 +1426,7 @@
   <header>
     <div class="head-top">
       <img src="icon-192-v2.png" alt="順風順水" class="brand-icon">
-      <h1>順風順水 <span class="ver">v3.0</span></h1>
+      <h1>順風順水 <span class="ver">v3.1</span></h1>
     </div>
     <p class="sub">房屋內外環境風水禁忌圖鑑・古籍典故・原創視覺圖解・現代與傳統雙軌化解</p>
     <div class="fs-bar" role="group" aria-label="字體大小切換">
@@ -1614,9 +1614,28 @@
 
       <div class="pano-card">
         <div class="pano-head">
-          <h2>🧭 理想陽宅四象方位圖（左青龍・右白虎・前朱雀・後玄武）</h2>
+          <h2>🧭 房屋坐向輸入與四象方位標註（左青龍・右白虎・前朱雀・後玄武）</h2>
+        </div>
+        <p style="margin:0 0 10px;font-size:0.9rem;color:var(--muted);">站在屋內面向大門外，選取坐向或輸入手機指南針度數（0°＝北、90°＝東、180°＝南、270°＝西），系統自動標註青龍／白虎／朱雀／玄武方位與台灣採光通風提醒：</p>
+        <div class="tool-input-row" style="margin-bottom:10px;">
+          <label for="compassDeg" style="font-weight:800;">朝向度數：</label>
+          <input id="compassDeg" type="number" min="0" max="359" value="180" style="width:86px;">
+          <span>°</span>
+          <button type="button" class="profile-btn accent" id="btnApplyFacingToNote">📝 寫入目前健檢物件備註</button>
+          <span id="compassSavedMsg" class="backup-msg" role="status"></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="facingPresets">
+          <button type="button" class="sev-chip on" data-deg="180">坐北朝南</button>
+          <button type="button" class="sev-chip" data-deg="0">坐南朝北</button>
+          <button type="button" class="sev-chip" data-deg="270">坐東朝西</button>
+          <button type="button" class="sev-chip" data-deg="90">坐西朝東</button>
+          <button type="button" class="sev-chip" data-deg="315">坐東南朝西北</button>
+          <button type="button" class="sev-chip" data-deg="135">坐西北朝東南</button>
+          <button type="button" class="sev-chip" data-deg="225">坐東北朝西南</button>
+          <button type="button" class="sev-chip" data-deg="45">坐西南朝東北</button>
         </div>
         <div id="fourBeastsContainer" style="max-width:680px;margin:0 auto;"></div>
+        <div class="tool-result is-good" id="compassInfoBox" style="margin-top:12px;"></div>
       </div>
 
       <div class="pano-card">
@@ -1685,8 +1704,8 @@
     <button type="button" class="pwa-dismiss" id="pwaDismissBtn" aria-label="稍後更新">✕</button>
   </div>
 
-  <script src="data.js?v=3.0"></script>
-  <script src="diagrams.js?v=3.0"></script>
+  <script src="data.js?v=3.1"></script>
+  <script src="diagrams.js?v=3.1"></script>
   <script>
     (function () {
       const ITEMS = window.FENGSHUI_ITEMS || [];
@@ -2830,6 +2849,64 @@
         b.addEventListener('click', () => { $('lubanInput').value = b.dataset.lubanPreset; calcLuban(); });
       });
 
+      // 房屋坐向與簡易方位標註（8 大坐向對照表）
+      const FACING_TABLE = [
+        { deg: 0,   label: '坐南朝北', gua: '離宅', back: '南',   front: '北',   left: '西',   right: '東',   tip: '避開西曬與強光，夏季涼爽；台灣冬季須留意東北季風灌入，建議門窗選用氣密等級佳之款式。' },
+        { deg: 45,  label: '坐西南朝東北', gua: '坤宅', back: '西南', front: '東北', left: '西北', right: '東南', tip: '早晨採光柔和、午後較不悶熱；冬季留意東北方迎風面防風保暖。' },
+        { deg: 90,  label: '坐西朝東', gua: '兌宅', back: '西',   front: '東',   left: '北',   right: '南',   tip: '晨光充沛（「紫氣東來」）、客廳早上明亮舒爽；後方西側牆面建議加強隔熱減緩午後西曬。' },
+        { deg: 135, label: '坐西北朝東南', gua: '乾宅', back: '西北', front: '東南', left: '東北', right: '西南', tip: '台灣非常受歡迎的黃金坐向之一，冬避北風、夏迎東南涼風，採光均勻不刺眼。' },
+        { deg: 180, label: '坐北朝南', gua: '坎宅', back: '北',   front: '南',   left: '東',   right: '西',   tip: '經典帝王座向！台灣氣候下冬暖夏涼、夏季迎西南／南風通風佳、冬季背擋東北季風，採光最穩定。' },
+        { deg: 225, label: '坐東北朝西南', gua: '艮宅', back: '東北', front: '西南', left: '東南', right: '西北', tip: '冬避東北風、採光充足；午後偏西南斜陽略強，陽台可種植闊葉綠植或裝遮光簾柔化。' },
+        { deg: 270, label: '坐東朝西', gua: '震宅', back: '東',   front: '西',   left: '南',   right: '北',   tip: '午後採光極佳不易潮濕發霉；台灣夏季須特別注意西曬熱度，建議配雙層隔熱玻璃與遮光簾。' },
+        { deg: 315, label: '坐東南朝西北', gua: '巽宅', back: '東南', front: '西北', left: '西南', right: '東北', tip: '午後斜陽偏多且冬季略有北風，建議強化前窗隔熱防曬與氣密防風設計。' }
+      ];
+
+      function resolveFacing(degInput) {
+        let deg = parseFloat(degInput);
+        if (isNaN(deg)) deg = 180;
+        deg = ((Math.round(deg) % 360) + 360) % 360;
+        const idx = Math.floor(((deg + 22.5) % 360) / 45);
+        return { ...FACING_TABLE[idx], deg };
+      }
+
+      function renderCompass(degVal) {
+        const info = resolveFacing(degVal !== undefined ? degVal : $('compassDeg').value);
+        $('fourBeastsContainer').innerHTML = window.renderFourBeastsDiagram(info);
+        $('compassInfoBox').innerHTML = `
+          <div><strong>🧭 目前標註：${info.label}（${info.gua}・面向大門 ${info.deg}°）</strong></div>
+          <div style="margin-top:4px;">• <strong>後玄武（靠山）</strong>：${info.back}方　｜　<strong>前朱雀（明堂）</strong>：${info.front}方　｜　<strong>左青龍</strong>：${info.left}方　｜　<strong>右白虎</strong>：${info.right}方</div>
+          <div style="margin-top:4px;font-size:0.88rem;color:var(--muted);">💡 台灣採光通風實務：${info.tip}</div>
+        `;
+        document.querySelectorAll('#facingPresets [data-deg]').forEach((b) => {
+          const bInfo = resolveFacing(b.dataset.deg);
+          b.classList.toggle('on', bInfo.label === info.label);
+        });
+        return info;
+      }
+
+      $('compassDeg').addEventListener('input', () => {
+        if ($('compassSavedMsg')) $('compassSavedMsg').textContent = '';
+        renderCompass();
+      });
+      document.querySelectorAll('#facingPresets [data-deg]').forEach((b) => {
+        b.addEventListener('click', () => {
+          $('compassDeg').value = b.dataset.deg;
+          if ($('compassSavedMsg')) $('compassSavedMsg').textContent = '';
+          renderCompass(b.dataset.deg);
+        });
+      });
+      $('btnApplyFacingToNote').addEventListener('click', () => {
+        const info = renderCompass();
+        const active = getActiveProfile();
+        const tag = `${info.label}（${info.deg}°）`;
+        const cleaned = (active.note || '').replace(/坐[東南西北]{1,2}朝[東南西北]{1,2}（\d+°）[・\s]*/g, '').trim();
+        active.note = cleaned ? `${tag}・${cleaned}`.slice(0, 120) : tag;
+        active.updatedAt = nowIso();
+        saveProfilesData();
+        renderProfileBar();
+        if ($('compassSavedMsg')) $('compassSavedMsg').textContent = `✅ 已寫入「${active.name}」備註`;
+      });
+
       // 渲染典籍、草皮與四象圖
       function renderClassics() {
         $('lawnGrid').innerHTML = LAWNS.map((l) => `
@@ -2846,7 +2923,7 @@
             <p class="lawn-note">💡 留意：${l.note}</p>
           </article>
         `).join('');
-        $('fourBeastsContainer').innerHTML = window.renderFourBeastsDiagram();
+        renderCompass(180);
         $('classicGrid').innerHTML = CLASSICS.map((c) => `
           <article class="classic-card">
             <h3>${c.book}</h3>
