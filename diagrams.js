@@ -1276,7 +1276,136 @@
         ${txt(106, 83, '實牆靠山', 10, C.ok)}
         ${txt(180, 178, '垂直側牆／衣櫃內藏＋防爆膜鎖牆', 10, C.ok)}
       `}
-    `, r ? '✅ 側牆防爆固定／衣櫃內藏' : '❌ 落地鏡背沙發・正對大門', r)
+    `, r ? '✅ 側牆防爆固定／衣櫃內藏' : '❌ 落地鏡背沙發・正對大門', r),
+
+    'macro-dead-end': (u, r) => wrap(u, C.bgOutdoor, `
+      <!-- 死巷道路 -->
+      <path d="M26,90 L214,90 L214,158 L26,158 Z" fill="${C.road}"/>
+      <line x1="36" y1="124" x2="196" y2="124" stroke="${C.roadLine}" stroke-width="2" stroke-dasharray="10,7"/>
+      <rect x="212" y="76" width="12" height="96" rx="2" fill="${C.wall}"/>
+      ${txt(110, 82, '無尾死巷', 10.5, C.muted)}
+      <!-- 巷底自家 -->
+      ${houseTop(234, 78, 96, 92, '自家', C.houseRoof)}
+      ${!r ? `
+        <path d="M54,116 Q135,116 198,116" fill="none" stroke="${C.sha}" stroke-width="2.5" stroke-dasharray="5,4"/>
+        <path d="M198,132 Q135,132 104,132" fill="none" stroke="${C.sha}" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#ar-${u})"/>
+        <rect x="132" y="138" width="46" height="16" rx="3" fill="#b84a4a"/>
+        ${txt(155, 149, '違停阻道', 8.5, '#fff')}
+        ${txt(118, 178, '氣流停滯・消防迴轉受限', 10.5, C.sha)}
+      ` : `
+        <rect x="164" y="96" width="44" height="56" rx="6" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="1.6" stroke-dasharray="4,3"/>
+        ${txt(186, 128, '淨空迴車', 9.5, C.ok)}
+        ${plant(228, 86, 8)}${plant(228, 162, 8)}
+        <circle cx="234" cy="124" r="6" fill="#ffd866" stroke="${C.gold}" stroke-width="1.5"/>
+        ${txt(166, 182, '保持巷道淨空＋門前暖燈綠植＋室內換氣', 10, C.ok)}
+      `}
+    `, r ? '✅ 巷道淨空＋換氣暖燈活絡生氣' : '❌ 無尾死巷盡頭・氣滯逃生受限', r),
+
+    'outdoor-high-pressure': (u, r) => wrap(u, C.bgOutdoor, `
+      <!-- 四周高樓包夾 -->
+      <rect x="28" y="42" width="76" height="148" rx="4" fill="#7c9096" stroke="${C.wall}" stroke-width="2"/>
+      <rect x="256" y="42" width="76" height="148" rx="4" fill="#7c9096" stroke="${C.wall}" stroke-width="2"/>
+      <rect x="112" y="34" width="136" height="52" rx="4" fill="#92a5ab" stroke="${C.wall}" stroke-width="1.8"/>
+      ${txt(66, 118, '高樓', 11, '#fff')}${txt(294, 118, '高樓', 11, '#fff')}${txt(180, 64, '後方高樓', 10.5, '#fff')}
+      <!-- 中央自家低屋 -->
+      ${houseTop(126, 116, 108, 74, '自家', C.houseRoof)}
+      ${!r ? `
+        ${shaArrow(u, 106, 124, 124, 134)}
+        ${shaArrow(u, 254, 124, 236, 134)}
+        ${shaArrow(u, 180, 88, 180, 112)}
+        ${txt(180, 206, '四面高樓圍困・採光通風極差', 10.5, C.sha)}
+      ` : `
+        <circle cx="180" cy="140" r="14" fill="#fff0b8" opacity="0.9"/>
+        ${txt(180, 144, '補光', 9.5, '#8a5d10')}
+        ${plant(138, 178, 8)}${plant(222, 178, 8)}
+        ${txt(180, 206, '全光譜補光＋除濕換氣＋淺色開闊裝修', 10, C.ok)}
+      `}
+    `, r ? '✅ 全光譜補光除濕・淺色紓壓' : '❌ 高壓煞（四面高樓包圍壓迫）', r),
+
+    'outdoor-electromagnetic': (u, r) => wrap(u, C.bgOutdoor, `
+      <!-- 左側高壓電塔／變電箱 -->
+      <polygon points="74,48 52,164 96,164" fill="none" stroke="#4d5c61" stroke-width="2.6"/>
+      <line x1="44" y1="76" x2="104" y2="76" stroke="#4d5c61" stroke-width="2.4"/>
+      <line x1="38" y1="106" x2="110" y2="106" stroke="#4d5c61" stroke-width="2.4"/>
+      <rect x="114" y="132" width="32" height="32" rx="3" fill="#6f8778" stroke="${C.wall}" stroke-width="1.6"/>
+      ${txt(130, 152, '變電', 8.5, '#fff')}
+      ${txt(74, 180, '高壓電塔', 10, C.muted)}
+      <!-- 右側自家 -->
+      ${houseTop(216, 74, 110, 96, '自家', C.houseRoof)}
+      ${!r ? `
+        <path d="M108,86 L128,80 L122,94 L146,88" fill="none" stroke="${C.sha}" stroke-width="2.5"/>
+        ${shaArrow(u, 152, 118, 212, 118)}
+        ${txt(184, 198, '高壓電塔／變電箱／基地台沖射', 10.5, C.sha)}
+      ` : `
+        <rect x="206" y="84" width="8" height="76" rx="2" fill="${C.ok}"/>
+        ${plant(194, 102, 9)}${plant(194, 144, 9)}
+        <rect x="224" y="140" width="22" height="16" rx="3" fill="#d9c6a5" stroke="#8c5a2b" stroke-width="1.4"/>
+        ${txt(184, 198, '百葉厚簾遮視＋氣密隔音＋陶瓷／泰山石穩氣', 9.8, C.ok)}
+      `}
+    `, r ? '✅ 臥室遠離＋百葉綠植・陶瓷石穩氣' : '❌ 電磁煞（電塔・變電箱・基地台）', r),
+
+    'outdoor-sickle-bridge': (u, r) => wrap(u, C.bgOutdoor, `
+      <!-- 弧形高架橋／天橋如鐮刀 -->
+      <path d="M24,62 Q178,136 336,62" fill="none" stroke="${C.road}" stroke-width="24" stroke-linecap="round"/>
+      <path d="M24,62 Q178,136 336,62" fill="none" stroke="${C.roadLine}" stroke-width="2" stroke-dasharray="10,7"/>
+      ${txt(180, 103, '弧形高架／陸橋天橋', 10, '#fff')}
+      <!-- 下方自家 -->
+      ${houseTop(126, 134, 108, 62, '自家', C.houseRoof)}
+      ${!r ? `
+        ${shaArrow(u, 144, 108, 156, 132)}
+        ${shaArrow(u, 216, 108, 204, 132)}
+        ${txt(180, 210, '橋弧如鐮刀橫切門窗・車噪震動強', 10.2, C.sha)}
+      ` : `
+        <line x1="126" y1="130" x2="234" y2="130" stroke="${C.ok}" stroke-width="4"/>
+        ${plant(136, 124, 8)}${plant(180, 122, 8)}${plant(224, 124, 8)}
+        ${txt(180, 210, '雙層隔音氣密窗＋柔紗簾＋陽台圓葉綠植緩衝', 9.8, C.ok)}
+      `}
+    `, r ? '✅ 隔音氣密窗＋陽台綠盾緩衝' : '❌ 鐮刀煞（高架・天橋弧形橫切）', r),
+
+    'outdoor-noise': (u, r) => wrap(u, C.bgOutdoor, `
+      <!-- 左側噪音源（幹道／鐵道／工地） -->
+      <rect x="26" y="64" width="68" height="108" rx="8" fill="#e6e1d6" stroke="${C.wallSoft}" stroke-width="1.8"/>
+      ${txt(60, 94, '幹道鐵路', 10, C.ink)}
+      ${txt(60, 114, '夜市工地', 10, C.ink)}
+      ${txt(60, 134, '冷氣外機', 10, C.ink)}
+      <!-- 右側自家 -->
+      ${houseTop(214, 72, 114, 96, '自家臥室', C.houseRoof)}
+      ${!r ? `
+        <path d="M108,92 Q122,118 108,144" fill="none" stroke="${C.sha}" stroke-width="2.6"/>
+        <path d="M126,82 Q144,118 126,154" fill="none" stroke="${C.sha}" stroke-width="2.6"/>
+        <path d="M144,72 Q166,118 144,164" fill="none" stroke="${C.sha}" stroke-width="2.6"/>
+        ${shaArrow(u, 162, 118, 210, 118)}
+        ${txt(180, 198, '長期高分貝／低頻噪音干擾睡眠情緒', 10.2, C.sha)}
+      ` : `
+        <rect x="200" y="76" width="12" height="88" rx="3" fill="#cde8f5" stroke="${C.ok}" stroke-width="2.4"/>
+        ${txt(172, 92, '膠合氣密窗', 9.5, C.ok)}
+        <rect x="220" y="84" width="6" height="72" rx="2" fill="${C.ok}"/>
+        ${txt(180, 198, '膠合氣密窗＋厚吸音簾＋全熱交換關窗換氣', 9.8, C.ok)}
+      `}
+    `, r ? '✅ 升級膠合氣密窗＋厚簾關窗換氣' : '❌ 聲煞（幹道・鐵路・工地噪音）', r),
+
+    'outdoor-odor': (u, r) => wrap(u, C.bgOutdoor, `
+      <!-- 左側異味源（垃圾／水溝／油煙） -->
+      <rect x="26" y="64" width="70" height="108" rx="8" fill="#dfe3d5" stroke="#6f7a58" stroke-width="1.8"/>
+      ${txt(61, 94, '垃圾回收', 10, C.ink)}
+      ${txt(61, 114, '臭水溝', 10, C.ink)}
+      ${txt(61, 134, '餐飲油煙', 10, C.ink)}
+      <!-- 右側自家 -->
+      ${houseTop(214, 72, 114, 96, '自家', C.houseRoof)}
+      ${!r ? `
+        <path d="M106,96 Q128,84 150,96 T194,96" fill="none" stroke="${C.sha}" stroke-width="2.6"/>
+        <path d="M106,120 Q128,108 150,120 T194,120" fill="none" stroke="${C.sha}" stroke-width="2.6"/>
+        <path d="M106,144 Q128,132 150,144 T194,144" fill="none" stroke="${C.sha}" stroke-width="2.6"/>
+        ${shaArrow(u, 186, 120, 212, 120)}
+        ${txt(180, 198, '異味油煙隨風飄入・影響呼吸衛生', 10.2, C.sha)}
+      ` : `
+        <rect x="202" y="76" width="10" height="88" rx="3" fill="${C.okSoft}" stroke="${C.ok}" stroke-width="2.2"/>
+        <rect x="224" y="130" width="32" height="26" rx="4" fill="#e7f7ef" stroke="${C.ok}" stroke-width="1.6"/>
+        ${txt(240, 147, '清淨', 9, C.ok)}
+        ${plant(298, 148, 9)}
+        ${txt(180, 198, '氣密窗＋排氣逆止閥＋活性碳清淨與竹炭淨味', 9.6, C.ok)}
+      `}
+    `, r ? '✅ 氣密阻隔＋逆止閥＋活性碳淨化' : '❌ 味煞（垃圾場・水溝・油煙異味）', r)
   };
 
   window.renderFengshuiDiagram = function (id, showRemedy) {
@@ -1381,11 +1510,11 @@
       <!-- 大環境馬路 -->
       <path d="M 16 350 L 744 350 L 744 402 L 16 402 Z" fill="#6f7e84" rx="8"/>
       <line x1="28" y1="376" x2="732" y2="376" stroke="#f6e7c1" stroke-width="2.5" stroke-dasharray="14,10"/>
-      ${zone('road', 210, 342, 340, 62, '🛣️ 大馬路・彎道・車道水勢', '點此查看：路沖、反弓、剪刀、割腳水', '#f5f1e6', '#3d4c52')}
+      ${zone('road', 210, 342, 340, 62, '🛣️ 大馬路・彎道・車道水勢', '點此查看：路沖、反弓、剪刀、無尾巷', '#f5f1e6', '#3d4c52')}
 
       <!-- 周邊大環境與室外形煞 -->
-      ${zone('surround', 20, 22, 168, 146, '⛰️ 周邊大環境', '醫院廟宇・地勢・屋頂水塔', '#e2eceb', '#6d8a91', artSurround)}
-      ${zone('exterior', 572, 22, 168, 146, '🏙️ 窗外室外形煞', '天斬・壁刀・電桿・陽台', '#e2eceb', '#6d8a91', artExterior)}
+      ${zone('surround', 20, 22, 168, 146, '⛰️ 周邊大環境', '醫院廟宇・地勢・高壓圍困', '#e2eceb', '#6d8a91', artSurround)}
+      ${zone('exterior', 572, 22, 168, 146, '🏙️ 窗外室外形煞', '天斬・壁刀・電磁・聲光味', '#e2eceb', '#6d8a91', artExterior)}
 
       <!-- 主屋體外框 -->
       <rect x="206" y="22" width="348" height="298" rx="14" fill="#fffdf8" stroke="#1b4d5a" stroke-width="4.5"/>
